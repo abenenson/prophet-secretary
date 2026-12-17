@@ -1,0 +1,379 @@
+\section{Approximating the optimum on the input}\label{sec:online}
+A controller trying to attain $V(I)$ faces a different question at
+each price. How accurately must it know the remaining opportunities
+to tell which side of that price the continuation lies on? We start
+with two examples, then quantify the information needed to answer
+many such questions. Throughout this section supports are finite.
+
+\subsection{Two finite tests}
+In the first example exact play needs the count of binary labels seen,
+capped at two. One bit can answer the immediate question at the sure
+offer. The difficulty is deciding which two counts to merge if a
+binary offer might arrive next.
+\begin{theorem}[Six offers]\label{thm:six}\status{Lean}
+For three fair binary offers, two zeros and one sure $5/8$, three
+states suffice for $V=231/256$. With two states and no designated
+records the optimal value is $3461/3840$, a loss of $1/960$.
+\end{theorem}
+
+\begin{proof}
+Accept every offer of one and reject zeros, continuing arbitrarily after a former
+stop at zero. This cannot reduce payment or require another state.
+Fix the ordered dates and seed. On a surviving path with $j$ binary
+labels before the sure offer, waiting yields $g_j=1-2^{j-3}$.
+Accept exactly for $j\ge2$. Relative order gives
+\[
+ V=\tfrac14\sum_{j=0}^3
+ [1-2^{-j}+2^{-j}\max(5/8,g_j)]=231/256.
+\]
+Consider the twenty ordered two-label prefixes avoiding the sure
+offer, with all marks set to zero. For $j=0,1,2$ there are $2,12,6$
+such prefixes. A wrong decision when the next label is the sure one
+costs respectively $1/480,1/1920,1/3840$, including the factor
+$2^{-j}/120$ for the prefix and next identity. With regret below
+$1/960$, both $j=0$ prefixes and at least eleven $j=1$ prefixes
+reject, and some $j=2$ prefix accepts. Thus all rejecting prefixes
+share the same bit.
+
+Append a fixed binary label paying zero and then the sure offer.
+Both $j=0$ prefixes and at least seven $j=1$ prefixes avoiding
+this label now give the same decision. Acceptance costs at least
+$2/5760$ and rejection at least $7/11520$. The three choices of
+appended label are disjoint, giving regret at least $1/960$.
+For equality initialize a bit to true. Over the first two ranks
+take its conjunction with binary membership. At rank three take
+its disjunction with binary membership. On the sure offer reject
+at ranks one and two, use the incoming bit at ranks three and four,
+and accept later. The only errors follow both zero labels and a
+failed binary offer, costing $6/5760$.
+\end{proof}
+
+In the second example one flag is exact, while every table without
+memory loses a constant fraction of $V$. Until a rare special buyer
+arrives, even waiting for that buyer alone is worth more than the
+ordinary price. Afterwards the ordinary price is the best possible.
+A table can use the rank to estimate whether this change has happened.
+\begin{theorem}[One flag]\label{thm:phi}\status{Lean}
+Let $p=1/65536$, $b=p/2$, $\rho=29/262144$. One buyer offers one
+with probability $p$. Each of $32767$ others offers $b$ with
+probability $\rho$. All other outcomes are zero. A single flag attains
+$V$, and the supremum over first-eligible tables and mixtures is
+strictly less than $0.889471V$.
+\end{theorem}
+The proof bounds the reward of a first-eligible rule by considering two continuations together,
+one on either side of the change. Thus even with two laws, a single
+flag can be exact on an input where zero memory loses a constant
+fraction of $V$, complementing the worst-case logarithmic cost in
+Theorem~\ref{thm:uniform}. No comparison of global competitive
+constants follows from either example.
+
+\begin{proof}
+Average over the special position with
+$n=32768$. The optimal rule described in the text earns
+\[
+ p+(1-p)b\left(1-\frac{1-(1-\rho)^n}{n\rho}\right)\ge1.365738p .
+\]
+Remove stops at zero. Fix a table, including a test for each
+ordinary identity at every rank. In $A_i(S)$ expose just the
+ordinary labels $S$ in uniform order starting at rank $i+1$.
+In $B_i(S)$ shuffle the special label in as well. Both symbols
+denote expected payments. In the shorter experiment the last row
+goes unused. The table sees no indication of which experiment it
+is in, so the decision at the same rank, label and price is identical.
+For $|S|=\ell$ and
+$i+\ell=n-1$ we claim
+\[
+ (\ell+1)B_i(S)+iA_i(S)\le pU_\ell,\qquad U_0=1,\quad
+ U_{\ell+1}=1+\rho/2+\max\{U_\ell,(1-\rho)U_\ell+16384\rho\}.
+\]
+The base case follows from the special mean. For the step take
+$|S|=\ell+1$, and for $j\in S$ put $x=A_{i+1}(S-j)$,
+$y=B_{i+1}(S-j)$. Here $i=n-2-\ell$. In $A_{i+1}(S)$ expose the last identity
+$j$ first to the analyst. It is uniform on $S$ and the earlier
+rows give exactly $A_{i+1}(S-j)$ in expectation. The last row adds
+at most $\rho b$, so $A_{i+1}(S)\le\operatorname{avg}_j x+\rho b$.
+In $(\ell+2)B_i(S)$ the special-first term is at most
+$p+A_{i+1}(S)$. Each ordinary-first term is $\Gamma_j(y)$ where
+$\Gamma_j$ is the test at rank $i+1$. Adding $iA_i(S)$ thus bounds
+the desired expression by the average of
+\[
+ p+x+\rho b+(\ell+1)\Gamma_j(y)+i\Gamma_j(x).
+\]
+Induction gives $(\ell+1)y+(i+1)x\le pU_\ell$. Rejecting $b$ gives
+$\Gamma_j(z)=z$. Accepting gives $\Gamma_j(z)=(1-\rho)z+\rho b$, and hence
+\[
+ x+(\ell+1)\Gamma_j(y)+i\Gamma_j(x)
+ \le(1-\rho)pU_\ell+\rho x+(n-1)\rho b\le(1-\rho)pU_\ell+16384\rho p ,
+\]
+since $x\le b$ and $nb=16384p$. This proves the recurrence.
+The accepting branch applies until $U_\ell$ reaches $16384$. Its
+solution is $1+(16384+(1+\rho/2)/\rho-1)(1-(1-\rho)^\ell)$, crossing between
+$9346$ and $9347$. Thereafter add $1+\rho/2$ at each step. Rational
+substitution gives $U_{n-1}/n\le1.214784$. Averaging cannot increase
+this bound and $1.214784<0.889471\cdot1.365738$.
+\end{proof}
+
+\subsection{A fixed number of laws}\label{sec:few-laws}
+Let $\bits_{n,r}(\eps)$ be the minimum writable bits sufficient for
+$(1-\eps)V$ on all inputs with $n$ labels and at most $r$ laws,
+without free records. For positive error put
+$T=\min(n,1/\eps)$, with $T=n$ at zero error. Labels with a common
+law are interchangeable, so exact play needs only the number of each
+law still due. The next theorem replaces these counts, which can be as
+large as $n$, by flags whose number depends on $\eps$ and $r$ alone.
+
+\begin{theorem}[Uniform budgets]\label{thm:uniform}\status{Lean}
+For $0<\eps<1$, put $\eta=\eps/100$ and
+\[
+ F=\left\lfloor4\eta^{-9}(\eta^{-12})^{\min(r,\lceil4/\eta\rceil)}\right\rfloor .
+\]
+Using rank as the only clock, at most $F$ flags suffice for $(1-\eps)V$. Alternatively
+\[
+ \bits_{n,r}(\eps)\le
+ \min\{(r-1)\lceil\log_2(n+1)\rceil,\ r\lceil\log_2(F+1)\rceil\}.
+\]
+For fixed $r\ge2$, $\bits_{n,r}(\eps)=\Theta_r(\log_2 T)$ as $T$ grows,
+including $\eps=0$.\footnote{The explicit lower bound
+$(\log_2 T)/30000$ applies from $T=2^{30000}$ onward.}
+For $r=1$ it is zero.
+\end{theorem}
+
+\paragraph{Choosing the flags.}
+The zero-value case is immediate. As in the formal proof,
+normalize $V=1$. The scale here is for an existence argument.
+The compiler of Appendix~\ref{app:eptas} instead uses the computable
+scale $P$, with its own price scan and constants. Write
+$G_i(x)=\E(X_i-x)_+$ and $y(x)=\sum_i\Prb(X_i>x)$.
+Then $\sum_i G_i(1)\le1$. Indeed on any unseen set $S$, induction
+bounds the sum of gains at $V(S)$ over $S-i$ by $V(S-i)$, since
+$V(S)\ge V(S-i)$. Add the gain of $i$ at $V(S-i)$ and average
+over $i$ to recover $V(S)$. Thus $P\le2$, also the classical
+half-prophet guarantee. For the classical
+threshold proof see Samuel-Cahn~\cite{sc}. If $y(q)\le A$ with $A\ge1$, then
+$\sum_i G_i(q)\le4A$. Indeed independence gives
+$\Prb(\max X_i>x)\ge y(x)/(1+y(x))$. Integrate above $q$.
+
+For $j=0,\ldots,\lceil4/\eta\rceil$ take $a_j=\eta^{-4-12j}$
+and the least $q=q_j\ge0$ with $y(q)\le a_j$. Flag all labels with
+$G_i(q)>\eta^5$. Their number $s$ is at most $4a_j/\eta^5$.
+Stop if $q\le\eta$ or the expected number meeting $q-\eta$ is
+at least $d_*=\eta^{-4}\max(1,s)$. A failed test lowers the next
+price by at least $\eta$, so termination follows from $q_0\le4$
+by Markov's inequality. In fact when $r<\lceil4/\eta\rceil$ there
+can be at most $r$ failures. At a failure the expected count meeting
+$q$ is at least $a_j$, so $s>\eta^4 a_j$. A largest flagged law
+has multiplicity in $(\eta^4 a_j/r,4a_j/\eta^5]$. These intervals
+are disjoint, and whole laws are flagged. This proves $s\le F$.
+
+\paragraph{Playing with the flags.}
+Let $H=n-s$, treating $H=0$ by exact play. Supply a fictitious
+fallback $q$ if nothing is chosen. In the comparison game interleave
+the flagged offers uniformly with $H_0\le H$ independent draws from
+the uniform mixture of the other laws. The table uses the optimal
+thresholds of this game. With only $\ell$ mixture draws left let
+its value be $v_\ell$, where $v_0=q$. Write
+$\Delta_\ell=v_\ell-v_{\ell-1}=H^{-1}\sum_{\rm other}G_i(v_{\ell-1})$.
+
+\begin{lemma}[Sampling without replacement]\label{lem:sampling}\status{Lean}
+Replace the $H_0$ independent draws by the first $H_0$ members of a
+uniform permutation of the $H$ other labels, retaining the fallback.
+Both the optimal value and the expected payment of the comparison
+table differ from the comparison value by at most
+\[
+ \sum_{\ell=1}^H\sqrt{\eta^5\Delta_\ell/\ell}\le6\eta .
+\]
+\end{lemma}
+\begin{proof}
+At a pooled slot with $\ell$ active draws left, the unseen pool has
+$u=H-H_0+\ell$ members. The comparison continuation $z$ after this
+slot satisfies $z\ge v_{\ell-1}$ by ignoring flags. Conditional on
+the past and a pooled arrival, the one-step Bellman error is the
+mean of $G_i(z)$ over the unseen pool minus its population mean.
+Indeed, pricing rejection at $z$ gives expected payment $z+G_i(z)$
+for the threshold and at most that for any other decision. Flagged
+arrivals have no error. Summing until stopping cancels successive
+continuation values. The threshold realizes the signed errors,
+so it also gives a lower bound on the optimum.
+
+Bound absolute errors by removing the indicator of survival, then
+fix the flagged positions and identities. Now $z$ is fixed and
+the pool is a uniform $u$-subset. Its sample mean has variance at
+most $\eta^5\Delta_\ell/u$ by nonpositive inclusion covariances
+and $0\le G_i(z)\le\eta^5$. Taking square roots and using $u\ge\ell$
+gives the sum. We have $\Delta_\ell\le4a_j/H$ and
+$\sum_{\ell\le H}\Delta_\ell\le2$ since even a prophet gains at
+most $1+\sum_i G_i(1)$ above the fallback. Split at $H/(4a_j)$.
+Summing $\ell^{-1/2}$ below the split and applying Cauchy--Schwarz
+above gives at most
+$2\eta^{5/2}+\sqrt{2\eta^5(1+\ln(4a_j))}\le6\eta$,
+using $\ln(1+4a_j)\le100/\eta^2$.
+\end{proof}
+
+\begin{lemma}[Paying for the fallback]\label{lem:reserve}\status{Lean}
+With these flags, a prefix table followed by a fixed suffix price
+earns at least $1-100\eta$ on the original input.
+\end{lemma}
+\begin{proof}
+Write $W$ for the full comparison value. Since a fallback can
+only help, Lemma~\ref{lem:sampling} at $H_0=H$ gives $W\ge1-6\eta$. If $q\le\eta$ apply the table throughout and
+discard the fallback, losing at most another $7\eta$.
+Otherwise reserve $b_{\rm res}=\lceil n/(\eta d_*)\rceil$ final positions.
+Since $n\ge d_*$ and $d_*=\eta^{-4}\max(1,s)$, we have
+$b_{\rm res}/H\le\eta$ and $sb_{\rm res}/n\le\eta$. With probability at least $1-\eta$
+the reserve contains no flagged arrival. Conditional on this event
+the prefix has the preceding law with $H_0=H-b_{\rm res}$.
+
+The shorter comparison value is at least $1-b_{\rm res}/H$ times the full
+value. Insert $b_{\rm res}$ simulated draws uniformly and take the fallback
+if the selected draw is fictitious. Conditional on the entire
+comparison sequence each selected mixture slot is fictitious with
+probability $b_{\rm res}/H$. By Lemma~\ref{lem:sampling}, conditional on a clean reserve
+the prefix table with fallback earns at least $(1-b_{\rm res}/H)W-6\eta$.
+On inconsistent counts use arbitrary legal play.
+
+In the suffix take the first price at least $q-\eta$.
+Given $a$ qualifying offers the chance of missing all is at most
+$(1-b_{\rm res}/n)^a$. Averaging over their independent indicators bounds
+the \emph{unconditional} miss probability by $e^{-b_{\rm res}d_*/n}\le\eta$.
+On a clean reserve a miss can cost up to $q\le4$ and a hit costs
+at most $\eta$. Since payments on other paths are nonnegative,
+\[
+ \begin{aligned}
+ \E[\text{payment}]
+ &\ge (1-\eta)\bigl((1-b_{\rm res}/H)W-6\eta\bigr)
+       -\eta-4\Prb(\text{miss})\\
+ &\ge (1-\eta)\bigl((1-\eta)(1-6\eta)-6\eta\bigr)-5\eta
+ \ge 1-19\eta .
+ \end{aligned}
+\]
+Here the probability of a miss on a clean reserve is bounded by
+the probability of any miss. No conditional miss estimate is needed.
+\end{proof}
+Rank and flags determine the table entry. Equal laws have identical
+tests up to relabelling, so counters give the second bit bound.
+Exact counts give the first.
+
+\paragraph{Why two laws already cost bits.}
+The lower bound uses the difficulty of detecting a small imbalance.
+Pair a population of
+rare prizes with many zero labels. At a test price the decision
+depends on whether more than half the prize labels are still due.
+In the random order a hidden matching turns the identities observed
+so far into a sequence of fair signs. A small state has little
+correlation with their sum, even with the rank visible. Replacing
+the test price and all zeros by a single rare-price law leaves
+exactly two nondegenerate laws. Appendix~\ref{app:witnesses} proves
+the regret bound on a single input common to all controllers
+within the stated budgets.
+
+\subsection{Many laws and many possible questions}
+One probe offer tests one of many hidden counts. The subset of
+binary offers still due determines which count, through their
+joint failure probability. We use the product threshold and
+three-price construction of Teng and Yang~\cite[Section~4]{ty}.
+Their slope test compares optimal values at different prices.
+Here a controller must prepare for every query on a single input
+before learning which one it faces.
+
+\begin{theorem}[Indexing with many laws]\label{thm:index}\status{Lean}
+For every $\beta>6$ there are $b_{\rm idx},c,d_{\rm idx}>0$ and $g_0\in\mathbb N$
+such that for every integer $g\ge g_0$ there is an integer
+$0\le a\le d_{\rm idx}\ln g$ with the following property.
+For all integers $L\ge1$, $z\ge0$ there is an instance $I$ on
+$n=2gL+a+1+z$ labels with at most $g+a+2$ laws, rational masses
+and rational prices in $[0,1]$, and $V(I)>0$. For every
+$S\le 2^{b_{\rm idx} g\log_2(L+1)}$, every $S$-state controller without
+free records, even with independent randomization and arrival dates,
+has expected reward $W$ satisfying
+\[
+ V(I)-W\ge\delta,\qquad W\le(1-\delta)V(I),\qquad
+ \delta=c g^{-\beta}/L^2 .
+\]
+\end{theorem}
+
+Fix $0<\theta<1/6$ and take $6<\beta<1/\theta$. With $L=1$,
+$z=0$ and $g=\lfloor \eps^{-\theta}\rfloor$ we have $\delta>\eps$ for
+small $\eps$. Thus $\bits(\eps)>b_{\rm idx} g$, proving the lower bound in
+Theorem~\ref{thm:poly}. More generally, for $n\ge3$, $2\le r\le n$,
+$m_\theta=\min(r,\lfloor \eps^{-\theta}\rfloor)$ and sufficiently small $\eps$,
+\[
+ \bits_{n,r}(\eps)=\Omega_\theta\bigl(m_\theta\log_2(1+\min(n/m_\theta,1/\eps))\bigr).
+\]
+Appendix~\ref{app:index} derives this rate, using the two-law
+argument of Appendix~\ref{app:witnesses} for bounded $m_\theta$.
+
+Even with rank visible, the state at a common cut is one message.
+We use the indexing method of Ablayev~\cite{abl} and Kremer,
+Nisan and Ron~\cite{knr} and the augmented version of Miltersen et
+al.~\cite{mnsw} and Jayram and Woodruff~\cite[Section~3]{jw}.
+A decoder sees the true higher-index counts before guessing the
+next count. We charge for this information sequentially.
+
+\paragraph{A near-linear bit budget.}
+For $0<\eps<1$ the explicit upper bound is
+$10^{30}\eps^{-1}(1+\ln(1/\eps))^6$ bits without free flags.
+In each phase we track the unseen labels with large expected
+gains across future prices. Given these identities and the rank, we
+average the continuation over compatible sets. Each phase recovers its labels with high probability from a
+modular sum updated from the first arrival.
+
+Charge a wrong decision to a deletion that moves the continuation
+across the current price. Fix the identity and price and delete one
+label at a time. The value can cross the price only once, bounding the
+loss over the whole phase. Appendix~\ref{app:phases} proves the bit
+bound. It leaves the time to build these tables unrestricted.
+
+\subsection{From memory to an algorithm}
+We turn the flag construction behind Theorem~\ref{thm:uniform} into
+an efficient polynomial-time approximation scheme (EPTAS). The order
+of computation matters. Choosing $s$ labels and then enumerating
+their subsets costs $2^s$ table keys per count. Searching over all
+choices of $s$ labels could put $s$ in the exponent of $n$.
+
+\begin{theorem}[Compiling a flag policy]\label{thm:eptas}\status{Lean (correctness, charged arithmetic); traversal counts in text}\par\nobreak
+For explicitly listed independent nonnegative rational offers with rational
+probabilities and rational $0<\eps<1$, let $k_\eps=\lceil1/\eps\rceil$.
+Allow the \mbox{empty instance with $V=0$}.
+A~deterministic compiler returns a well-formed table and rational
+endpoints. The decoded policy $\pi$ is admissible and uses at most
+$\mathrm{flagLimit}(k_\eps)=4(100k_\eps)^{5+4000k_\eps}$ flags and no other persistent
+state. The endpoints satisfy
+\[
+ (1-\eps)V\le\mathrm{lo}\le\E[\text{payment of }\pi]\le V\le\mathrm{hi},
+ \qquad \mathrm{hi}-\mathrm{lo}\le\eps V.
+\]
+For binary input length $L_{\rm in}$ including $\eps$, preprocessing charge
+plus output length in the charged word model of Appendix~\ref{app:eptas}
+is at most $\mathrm{parameterCost}(k_\eps)(L_{\rm in}+1)^{84}$, where
+\[
+ \mathrm{parameterCost}(k_\eps)=
+ 10^6\bigl(5(400k_\eps+2^{\mathrm{flagLimit}(k_\eps)}+100)\bigr)^{84}.
+\]
+\end{theorem}
+
+\paragraph{Why the flag bound leads to a compiler.}
+A bound on the number of bits alone need not make a policy easy
+to compute. Even a single bit might encode the result of a difficult
+optimization. The useful feature here is that the labels to be tracked
+can be found one law at a time once we have a price $q$.
+The compiler computes $P=\E\max_i X_i$ by integrating the tail
+of the maximum, using independence. The online optimum $V$ is never an input.
+The compiler scans prices spaced $\eta P$ apart, with $\eta=\eps/100$.
+At the selected price it designates exactly those labels whose
+expected excess exceeds $\eta^5 P$.
+
+Only then does it enumerate subsets of the designated set. For each
+subset it needs one further index, the number of draws left from
+the mixture of the other laws. Those draws are independent in the
+table calculation. In play, their labels arrive without replacement.
+The sampling estimate from Theorem~\ref{thm:uniform} controls the
+difference in both directions. Reserving the last few arrivals to
+replace the fallback $q$ gives an admissible policy using only
+arrival flags. If $w$ is
+the root value, the compiler can certify
+\[
+ \max(0,w-14\eta P)\le\E[\text{payment of }\pi]\le V\le w+\eta P
+\]
+without evaluating $\pi$ on the full state space. The width suffices
+because $P\le2V$. Appendix~\ref{app:eptas} gives the scan, the proof
+and the accounting for exact rational arithmetic.

@@ -1,0 +1,436 @@
+\section{Constructing the negative depletion slice}\label{app:existence}
+Singhal~\cite[Proposition~3.3 and Theorem~5.4]{singhal} obtains an
+extremal game in a running-reward relaxation. We give a self-contained
+proof for the infimum $\Cr$ of Section~\ref{sec:competitive} and
+construct the dominated slice required by Theorem~\ref{thm:existence}.
+The proof is checked in Lean~4 and uses neither the preprint nor (H).
+The key is to vary the stream intensity at a single price. At the
+lowest support price, the marginal gain and its price derivative,
+together with the sure-price variation, give the two zero rows of
+Lemma~\ref{lem:sign}.
+
+\subsection{Attainment}
+Write $V_{\rm run}=\Yc{}(1)$, $U(h)=h\Yc{}(h)$,
+$p(z)=\Lambda((z,\infty))$, $\Phi(z)=d+\int(c-z)_+\,d\Lambda(c)$
+and $K=\Phi(0)$. As in Appendix~\ref{app:depletion}, the first-event
+iterates are bounded by $Kh$ and $ah+Kh^2$. Passing to the limit
+and differentiating gives
+\begin{equation}\label{eq:run-flow}
+ \Xc{}'=\Phi(\Xc{}),\qquad
+ U'=\max(a,\Xc{})+h\Phi(\Yc{}),\qquad \Xc{}(0)=U(0)=0 .
+\end{equation}
+Here $h\Phi(\Yc{})=hd+\int(hc-U)_+\,d\Lambda(c)$, Lipschitz in $U$
+even at zero. Also $U'(0)=a$, so $\Yc{}$ is continuous at zero.
+
+In each scalar equation the right side is nonincreasing in its
+dependent variable. Subtract two solutions, evaluating any change
+in the right side at the old path. The difference satisfies
+$D'+kD=r$, where $r$ is that change and $k$ is the negative
+secant slope of the new right side, between zero and the new
+intensity. Take $k=0$ at equality. The integrating factor gives
+comparison, uniqueness and $|D(h)|\le\int_0^h|r|$ for equal initial
+values. Compare $U$ with $h\Xc{}$, whose equation has $\Xc{}$
+in place of $\max(a,\Xc{})$, to get $\Xc{}\le\Yc{}$.
+
+\begin{lemma}[Temporary mass cap]\label{lem:run-cap}\status{Lean}
+For every sufficiently large $M$ the minimum over $\lambda_*\le M$
+is below $0.723$. It has a representative with $V_{\rm run}=1$, $d>0$ and
+$a<c\le1$ for $\Lambda$-almost every mark $c$.
+\end{lemma}
+\begin{proof}
+The one-sure-offer Poisson infimum in~\cite[Theorem~4]{paperi}
+is at most $0.722635386$. In its rank model an integrable nonincreasing
+premium $f\ge0$ on $(0,\lambda_*)$ gives the price $a+f(r)$.
+Shift both the sure price and every mark up by $\eta>0$, push
+Lebesgue measure forward by $r\mapsto a+\eta+f(r)$ and set $d=0$.
+The benchmark is $a+\eta+\int_0^{\lambda_*}f(r)e^{-r}\,dr$,
+by integrating $e^{-r}$ on the initial intervals $\{f>z\}$.
+At every iteration the two values increase by at most $Lh$,
+where $L=(1+\lambda_*)\eta$. Indeed the increases of the two
+integrands before applying $\mathcal K$ are at most
+$\lambda_*(\eta+Lh)$ and $L+\lambda_*Lh$, both bounded by
+$L+\lambda_*Lh$, whose image is $Lh$. Choose a rank
+game below $0.723$. With $\eta$ small enough the shifted game
+still beats this bound.
+Take $M$ large enough to include it.
+
+The trajectories are nondecreasing. For $\Yc{}$, rescale remaining
+time by a factor $r\ge1$ within the horizon. The functions
+$\Xc{}(rh)$ and $U(rh)/r$ solve~\eqref{eq:run-flow} with $\Phi$
+replaced by $r\Phi$, so comparison applies. Thus
+$a,d\le V_{\rm run}$ and $0\le\Xc{}\le\Yc{}\le V_{\rm run}$. If $V_{\rm run}=0$, then $K=0$
+and $R=0$. By homogeneity scale to $V_{\rm run}=1$. Clip marks at one and
+add $\int(c-1)_+\,d\Lambda(c)$ to $d$. This preserves $\Phi$ on
+$[0,1]$, hence both paths, and cannot reduce $R$ since
+$\int_1^\infty(1-e^{-p})\le\int_1^\infty p$.
+
+Maximize $R$ on the level $V_{\rm run}=1$ in the compact space
+$[0,1]^2\times\mathcal P([0,1])$ of $a,d$ and a probability
+law with the weak topology. Multiply the law by $M$ and discard any mass at
+zero. Conversely, pad unused intensity at zero. This padding
+contributes nothing to $\Phi$ on nonnegative prices. Weak convergence
+gives pointwise convergence of $\Phi$ there and hence uniform
+convergence on compact intervals by the common Lipschitz bound $M$.
+The comparison estimate, first for $\Xc{}$ and then for $U$ along
+the old path, gives continuity of $V_{\rm run}$. In the integral for $R$
+on $[0,1]$ the bounded integrand
+$\ind_{\{z>a\}}(1-e^{-p(z)})$ converges except possibly at the
+limiting $a$ and the countably many atoms of the limit law.
+Thus $R$ is continuous too.
+
+The level set contains the normalized competitor, so maximizing
+$R$ gives a minimum ratio among all games under the mass cap. Delete marks at or below $a$. This leaves $R$ unchanged and
+cannot increase $V_{\rm run}$, so optimality preserves $V_{\rm run}=1$. Now
+$1/0.723<R\le d+1$, giving $d>0$.
+\end{proof}% WidthBarrier.capped_optimum
+
+\begin{lemma}[Stream alone]\label{lem:run-stream}\status{Lean}
+If $d>0$ and $H_0=\Xc{}(1)$, then
+$R_0=d+\int_0^\infty(1-e^{-p(z)})\,dz\le1.344H_0$.
+\end{lemma}
+\begin{proof}
+Put $y=\Xc{}'$, $p_h=p(\Xc{}(h))$ and $\delta=0.344$.
+Above $H_0$ bound $1-e^{-p}$ by $p$, and below it substitute
+$z=\Xc{}(h)$. This gives
+\[
+ R_0\le y(1)+\int_0^1(1-e^{-p_h})y(h)\,dh,\qquad
+ r(h)=\frac{\int_0^h(\delta+e^{-p_t})y(t)\,dt}{y(h)} .
+\]
+It suffices that $r(1)\ge1$. Since $y\ge d>0$, the path crosses
+each atomic level at most once. Thus $y'=-p_h y$ almost everywhere,
+and the absolutely continuous $r$ satisfies
+$r'=\delta+e^{-p_h}+p_h r$ almost everywhere.
+
+For $0\le x\le1$, minimizing $e^{-p}+px$ over $p\ge0$ shows
+that $B(x)=(\delta+x-x\ln x)^{-1}$ bounds the reciprocal speed
+at $r=x$, with $0\ln0=0$. This function is convex since its
+denominator is positive and concave. For $0\le i\le24$ put
+\[
+ x_i=(i/24)^3,\qquad t_i=\frac{24-i}{24+i},\qquad
+ B_i=\bigl[\delta+x_i(1+6(t_i+t_i^3/3))\bigr]^{-1}.
+\]
+Then $B(x_i)\le B_i$ by $-\ln x_i=3\ln((1+t_i)/(1-t_i))
+\ge6(t_i+t_i^3/3)$ for $i>0$, and equality holds at zero.
+The chords give a rational certificate
+\[
+ \int_0^1 B\le\sum_{i=0}^{23} D_i,\qquad
+ D_i=\frac{(x_{i+1}-x_i)(B_i+B_{i+1})}{2},\qquad
+ \sum_{i=0}^{23}\lceil10^9D_i\rceil=999380347 .
+\]
+If $r(1)\le1$, then $r$ increases from zero and $B(r)r'\ge1$
+almost everywhere, giving $1\le\int_0^{r(1)}B<1$.
+\end{proof}% WidthBarrier.stream_bound
+
+Put $\pi_0=\lambda_*$ and use $E,F$ from Appendix~\ref{app:sign}.
+\begin{lemma}[Removing the cap]\label{lem:run-opt}\status{Lean}
+The infimum $\Cr$ is attained with $K=1$, $d>0$, $0<\pi_0\le3.5$
+and bounded marks strictly above $a$ almost everywhere.
+There is $0<a_*\le0.724$ such that
+\[
+ \Xc{}(a_*)=a=F(a_*),\qquad
+ F(a_*)\le0.724E(a_*),\qquad 0.038F(1)\le F(a_*)E(1).
+\]
+\end{lemma}
+\begin{proof}
+Take the capped optimizer of Lemma~\ref{lem:run-cap}, rescale to
+$K=1$ and put $\rho=V_{\rm run}/R$. Since all marks exceed $a$ almost surely,
+Lemma~\ref{lem:run-stream} gives
+\[
+ a E(1)=R-R_0\ge(1/\rho-1.344)H_0>0.038H_0>0 .
+\]
+If $\pi_0=0$, then $R=a+d$. For $a\le d$ integration gives
+$V_{\rm run}=d+a^2/(2d)$, so $V_{\rm run}-0.723R\ge d(1-0.723-0.723^2/2)>0$
+by completing the square. For $a\ge d$ one has $V_{\rm run}=a+d/2\ge3R/4$.
+Both contradict $\rho<0.723$.
+
+Whenever $\Xc{}(t)<a$, lower the sure price to $\Xc{}(t)$.
+Writing $\Delta=a-\Xc{}(t)$, the loss in the benchmark is
+$\Delta E(1)$. In the equation for $U$ the sure term drops by
+$\Delta$ throughout $[0,t]$ and never increases. The secant rate
+is at most $\pi_0$, so optimality gives
+\[
+ \Delta\int_0^t E(1-h)\,dh\le V_{\rm run}-V_{\rm run}'\le\rho\Delta E(1),
+ \qquad t\le F(t)/E(t)\le\rho .
+\]
+This excludes $\Xc{}(1)<a$. Since $\Xc{}'\ge d$, the crossing
+$a_*$ is unique, and the inequality passes to it by continuity.
+Up to it $\Phi(\Xc{})=1-\pi_0\Xc{}$, giving $a=F(a_*)$.
+Everywhere $\Phi(z)\ge1-\pi_0 z$, so $H_0\ge F(1)$.
+The displayed gap gives the lower price test and $E(1)>0.038$,
+since $a\le H_0$. Thus $\pi_0<7/2$ by
+$\sum_{i=0}^6(7/2)^i/i!=1426333/46080>1000/38$.
+
+Fix such a cap $M\ge7/2$. For any competing game enlarge $M$ to
+include it. The new optimizer still fits under the original $M$,
+so the original optimizer does at least as well as the competitor.
+\end{proof}% WidthBarrier.optimum_exists
+
+\subsection{Variations at the optimizer}
+Fix this game and write $\rho=\Cr>0$. For $\psi=\Xc{},\Yc{}$ set
+$p_\psi=p\circ\psi$. We use
+\[
+ S_\psi(h,k)=\exp\Bigl(-\int_h^k p_\psi(r)\,dr\Bigr),\qquad
+ \langle f\rangle=\int_0^1\!\!\int_0^1 Z_s(t) f(s,t)\,dt\,ds,\qquad
+ L(c)=\langle(c-v_s(t))_+\rangle .
+\]
+\begin{lemma}[First variation]\label{lem:run-variation}\status{Lean}
+Both thresholds have lower slope $\sigma=dE(1)/2$. The derivatives
+of $V_{\rm run}$ in $d$ and $a$ are respectively $\langle1\rangle$ and
+$\int_0^{a_*} S_{\Yc{}}(h,1)\,dh$. For intensity changes
+$\Lambda+\eps\mu$ with $\mu=\delta_c$ for $c>a$ or $\mu=-\Lambda$,
+the right derivative at zero is $\int L\,d\mu$.
+\end{lemma}
+\begin{proof}
+Put $m=\max(a,\Xc{})$ and $Q=hU'-U=h^2\Yc{}'$ for $h>0$.
+On compact subintervals away from zero, $Q$ is absolutely continuous
+and
+\[
+ Q'+p_{\Yc{}}Q=h\bigl(\Phi(\Yc{})+m'\bigr)\ge hd
+ \quad\text{almost everywhere}.
+\]
+Indeed $\Phi'=-p$ off the countably many atoms, and at each such
+level $\Yc{}'$ vanishes almost everywhere on the level set, as does
+the derivative of its Lipschitz composition with $\Phi$.
+Since $Q(0+)=0$, integration gives $Q(h)\ge d E(1)h^2/2$.
+Continuity at zero and $\Xc{}'\ge d$ give the assertion.
+
+Write $\eps\alpha$ for a sure-price change and $\eps g$ for the
+change in $\Phi$ at fixed argument. Vary one parameter at a time with $\eps\downarrow0$.
+Here $g$ is constant for a drift change and
+$g(z)=\int(c-z)_+\,d\mu(c)$ for an intensity change.
+The first variations $\xi,\omega$ of $\Xc{},U$ start at zero and obey almost everywhere
+\[
+ \xi'+p_{\Xc{}}\xi=g(\Xc{}),\qquad
+ \omega'+p_{\Yc{}}\omega=h g(\Yc{})
+       +\ind_{\{h<a_*\}}\alpha+\ind_{\{h>a_*\}}\xi .
+\]
+Here are explicit error bounds. Set $B=\sup_{z\ge0}|g(z)|$,
+$L_g=\operatorname{Lip}(g)$ on this half-line. Both are finite.
+By scalar contraction in~\eqref{eq:run-flow}, first for $\Xc{}$
+and then for $U$ using the Lipschitz maximum,
+\[
+ |\Delta\Xc{}(h)|\le\eps Bh,\qquad
+ |\Delta U(h)|\le\int_0^h(\eps|\alpha|+2\eps Bx)\,dx
+ =\eps h(|\alpha|+Bh).
+\]
+Thus for $\psi=\Xc{},\Yc{}$ we have $r_\psi=\|\Delta\psi\|_\infty
+\le\eps(|\alpha|+B)$. The positive-part remainder
+\[
+ (c-\psi-\Delta\psi)_+-(c-\psi)_++\ind_{\{c>\psi\}}\Delta\psi
+\]
+lies between zero and $r_\psi\ind_{\{|c-\psi|\le r_\psi\}}$.
+By the lower slope, its time integral is at most $2r_\psi^2/\sigma$
+for every $c$. Integrating against $\Lambda$ and accounting for
+the change in $\eps g$ gives the residual estimate
+\[
+ R_\psi=\Delta[\Phi(\psi)]+p_\psi\Delta\psi-\eps g(\psi),\qquad
+ \|R_\psi\|_1\le 2\pi_0 r_\psi^2/\sigma+\eps L_g r_\psi .
+\]
+Here $\Delta$ changes both the function and its argument. Writing
+the sure maximum as $\Xc{}+(a-\Xc{})_+$ gives a remainder $R_a$
+with $\|R_a\|_1\le2(\eps|\alpha|+r_{\Xc{}})^2/\sigma$. Subtracting
+the proposed linear terms leaves errors $e_X=\Delta\Xc{}-\eps\xi$
+and $e_U=\Delta U-\eps\omega$ solving
+\[
+ e_X'+p_{\Xc{}}e_X=R_{\Xc{}},\qquad
+ e_U'+p_{\Yc{}}e_U=hR_{\Yc{}}+R_a+\ind_{\{h>a_*\}}e_X .
+\]
+They start at zero. Since $S_\psi\le1$, their uniform norms are
+bounded respectively by $\|R_{\Xc{}}\|_1$ and
+$\|R_{\Yc{}}\|_1+\|R_a\|_1+\|R_{\Xc{}}\|_1$, both $O(\eps^2)$.
+
+Consequently the derivative of $V_{\rm run}$ is
+\[
+ \omega(1)=\int_0^1 S_{\Yc{}}(h,1)
+ \left[h g(\Yc{}(h))+\ind_{\{h<a_*\}}\alpha+
+ \ind_{\{h>a_*\}}\int_0^h S_{\Xc{}}(r,h)g(\Xc{}(r))\,dr\right]dh .
+\]
+In the first term $h=1-t$ is the length of the set of sure dates
+still pending. In the last term $h=1-s$ is the horizon at rejection,
+and the product of the two survival factors is $Z_s(1-r)$.
+Thus the terms in $g$ sum to $\langle g(v_s(t))\rangle$ by Fubini.
+\end{proof}% WidthBarrier.Variation.Move.online_lim
+
+\begin{lemma}[Stationarity on the support]\label{lem:run-contact}\status{Lean}
+The intensity is atomless, $\langle1\rangle=\rho$ and
+$\int_0^{a_*}S_{\Yc{}}(h,1)\,dh=\rho E(1)$.
+Each $c\in\operatorname{supp}\Lambda$ satisfies
+\[
+ c>a,\qquad L(c)=\rho H_a(c),\qquad
+ L'(c)=\rho e^{-p(c)},\qquad H_a(c)=\int_a^c e^{-p(z)}\,dz .
+\]
+\end{lemma}
+\begin{proof}
+The corresponding derivatives of $R$ are $1$, $E(1)$ and
+$\int H_a\,d\mu$. Indeed there is no mass at $a$, and differentiating
+the stream term gives $\int_a^\infty e^{-p(z)}\mu((z,\infty))\,dz$.
+The quotients are bounded on a fixed bounded interval and zero
+above it. Apply Lemma~\ref{lem:run-variation} to the minimum zero
+of $V_{\rm run}-\rho R$. Both $a$ and $d$ are positive, so we can vary each
+in both directions. This gives the first two identities. Point insertion gives $L-\rho H_a\ge0$ for
+$c>a$, and proportional removal makes its $\Lambda$-integral at most
+zero. By continuity equality holds on the support. Yet $L(a)>0$,
+since on $1-s>a_*$ and $0<1-t<a_*$ the sure offer is rejected,
+survival is positive and the threshold is below $a$.
+Thus the entire support lies above $a$.
+
+By the lower slopes, $v_s(t)=c$ has zero time measure for each $s$,
+so dominated convergence gives $L'(c)=\langle q_s(t,c)\rangle$.
+At a support price, $L$ touches $\rho H_a$ from above. Both
+$e^{-\Lambda([c,\infty))}$ and $e^{-p(c)}$ are supporting slopes
+of $H_a$ by monotonicity of its integrand. Multiplying each by $\rho$
+must give $L'(c)$. Hence $\Lambda(\{c\})=0$. This excludes every atom,
+since the continuous cumulative mass of any positive restriction
+can be bisected.
+\end{proof}% WidthBarrier.Variation.stationary
+
+\subsection{From the lowest price to the sign test}
+\begin{lemma}[Crossings]\label{lem:run-bottom}\status{Lean}
+The minimum $v$ of the support equals the price in
+Appendix~\ref{app:sign} for a unique pending crossing
+$\Yc{}(b_*)=v$, $0<b_*<1$. All five parameter inequalities of
+Lemma~\ref{lem:sign} hold. For $0\le h<1$,
+$\Xc{}(h)<v$ exactly when $h<d_*$.
+\end{lemma}
+\begin{proof}
+The support is compact and nonempty since the marks are bounded and
+$\pi_0>0$. By Lemma~\ref{lem:run-contact},
+$v>a$, and $p(z)=\pi_0$ up to and including $v$. Hence
+\begin{equation}\label{eq:run-bottom}
+ \langle q_s(t,v)\rangle=\rho E(1),\qquad L(v)=(v-a)\rho E(1).
+\end{equation}
+If $v\ge\Yc{}(1)$, the first left side equals $\langle1\rangle=\rho$
+since $\Xc{}\le\Yc{}$ and ties have zero time measure.
+This contradicts $\pi_0>0$. Since $\Yc{}(0)=a$, the strict slopes
+give a unique $b_*\in(0,1)$. Together with Lemma~\ref{lem:run-opt}
+this verifies the domain conditions of Lemma~\ref{lem:sign}.
+
+As long as $\Xc{}\le v$ we have $\Xc{}=F$ by~\eqref{eq:run-flow}.
+For $h\le b_*$ both thresholds are at most $v$. Subtracting the
+equation for $hF(h)$ from that for $U$ and using
+$a-F(r)=E(r)F(a_*-r)$ for $r\le a_*$ gives
+\begin{equation}\label{eq:run-pending}
+ h\Yc{}(h)=hF(h)+E(h)\int_0^{\min(a_*,h)}F(a_*-r)\,dr .
+\end{equation}
+Evaluate at $b_*$. If $a_*\le b_*$, reversing integration gives
+$v=F(b_*)+E(b_*)z$. If $a_*>b_*$, split
+$F(a_*-r)=F(a_*-b_*)+E(a_*-b_*)F(b_*-r)$ to obtain
+$v=F(a_*)+E(a_*)z$. Thus $v=F(u)+E(u)z$ in both cases. Since
+$0<\pi_0 z=b_*^{-1}\int_0^w(1-E(t))\,dt<w/b_*\le1$, the solution
+of $F(h)=v$ is $u-\ln(1-\pi_0z)/\pi_0$. Capping it at one gives
+$d_*>u$. The path $\Xc{}$ agrees with $F$ through $d_*$ even if
+$\Xc{}(1)<v$.
+\end{proof}% WidthBarrier.bottom_geometry
+
+\begin{lemma}[The three rows]\label{lem:run-rows}\status{Lean}
+For $S_*=S_{\Yc{}}(b_*,1)>0$ there is a weight $W$ satisfying
+the bounds of Lemma~\ref{lem:sign} with
+\[
+ \int_0^1 Wc_1=\int_0^1 Wc_2=0,\qquad
+ \big\langle(v-v_s(t))_+\big(A_{\delta_v,s}(t)-1/2\big)\big\rangle
+       =S_*\int_0^1 Wj .
+\]
+\end{lemma}
+\begin{proof}
+Fix $x=1-s$ and use $(\ell,\zeta,q)$ of Appendix~\ref{app:sign}.
+Call a time eligible if $v_s(t)<v$ and no scheduled sure acceptance
+has yet occurred. Except for endpoints these times form one interval
+of length $\ell$, possibly empty. Indeed, for $x<a_*$ it runs in
+remaining time from $b_*$ down to $x$ if $x<b_*$ and is empty
+otherwise. For $x>a_*$ it runs from $\min(d_*,\max(x,b_*))$ down
+to zero. The actual sure decision rejects at $x=a_*$. We discard
+this date only in integrals over $x$.
+
+Define on the entire unit interval
+\[
+ W(x)=
+ \begin{cases}
+  1,&x\le b_*,\\
+  \exp\bigl(\int_{b_*}^x p_{\Yc{}}(h)\,dh\bigr),&b_*<x\le d_*,\\
+  \exp\bigl(\int_{b_*}^x p_{\Yc{}}(h)\,dh-
+             \int_{d_*}^x p_{\Xc{}}(h)\,dh\bigr),&d_*<x .
+ \end{cases}
+\]
+These formulas agree at the joins. Since
+$0\le p_{\Yc{}}\le p_{\Xc{}}\le\pi_0$, we have
+$1\le W(x)\le e^{\pi_0(x-b_*)}$ on the middle interval.
+Splitting at $d_*$ gives the tail envelope
+$E(x-d_*)\le W(x)\le e^{\pi_0(d_*-b_*)}$. In particular the
+bounds hold pointwise even at $a_*$.
+
+For $x\ne a_*$ survival at the start is $S_*W(x)$, using survival
+to the sure date for an empty interval. Indeed if $x>d_*$, multiply
+$S_{\Yc{}}(x,1)$ by $S_{\Xc{}}(d_*,x)$. For $x\le d_*$ only the
+pending factor $S_{\Yc{}}(\max(x,b_*),1)$ is needed. At elapsed eligible time
+$y$ every stream mark qualifies, so survival is $S_*W(x)E(y)$ and
+$A_{\delta_v,s}(t)=y$. When the sure offer is taken, survival to
+its date is $S_*W(x)E(\ell)$. Subtract the first equality
+in~\eqref{eq:run-bottom} from the sure-price identity in
+Lemma~\ref{lem:run-contact} and divide by $S_*$ to get
+$\int Wc_1=0$.
+
+For the other rows we need the threshold at elapsed eligible time
+$y$, averaged with factors $W(x)y^k E(y)$ for $k=0,1$. Inside
+these integrals it can be replaced by
+\[
+ T_x(y)=F(\ell-y)+\zeta E(\ell-y)=\zeta+q F(\ell-y).
+\]
+After rejection, $v_s(t)=T_x(y)=F(h)$ with remaining horizon
+$h=\ell-y$. While the sure offer is pending, the
+replacement requires averaging. In coordinates $h=1-t$, $x=1-s$
+the eligible pending region is $0<x<h<b_*$. Here $W=1$ and
+$y=b_*-h$. At fixed $h$ the actual threshold is $\Yc{}(h)$,
+whereas the addition rule for $F$ gives
+\[
+ T_x(b_*-h)=F(h)+E(h)F((a_*-x)_+).
+\]
+Its integral over $0<x<h$ is $h\Yc{}(h)$ by~\eqref{eq:run-pending}.
+The factors $y^kE(y)$ are constant along this section, proving the
+replacement by Fubini.
+
+Now $E(y)F(\ell-y)=\int_y^\ell E(r)\,dr$, whence
+\[
+ \int_0^\ell y^kE(y)T_x(y)\,dy=\zeta M_k+\frac{q}{k+1}M_{k+1}.
+\]
+For $k=0$ this gives $L(v)/S_*=\int W((v-\zeta)M_0-qM_1)$.
+Subtract $(v-a)\langle q_s(t,v)\rangle/S_*$ and use
+\eqref{eq:run-bottom} to get $\int Wc_2=0$.
+Weighting the excess by $y-1/2$ instead gives
+$(v-\zeta)(M_1-M_0/2)+q(M_1-M_2)/2$ inside the weighted integral,
+which is the claimed third row.
+\end{proof}% WidthBarrier.RowGeometry.rows
+
+\begin{lemma}[Shrinking slices]\label{lem:run-slices}\status{Lean}
+There are probability slices $\nu_i$ with a positive multiple of
+each dominated by $\Lambda$, such that
+\[
+ J_{\nu_i}\longrightarrow
+ \big\langle(v-v_s(t))_+\big(A_{\delta_v,s}(t)-1/2\big)\big\rangle .
+\]
+\end{lemma}
+\begin{proof}
+Put $\eta_i=1/(i+1)$, $I_i=[v,v+\eta_i]$ and
+$\nu_i=\Lambda|_{I_i}/\Lambda(I_i)$. Each interval has positive
+mass by minimality of the support point $v$. The multiplier
+$\min(1,\Lambda(I_i))$ gives domination. For two independent
+draws from $\nu_i$ there are no ties, so by symmetry
+$\int \nu_i((c,\infty))\,d\nu_i(c)=1/2$ at every $i$.
+
+The exposures for $\nu_i$ and $\delta_v$ differ by at most
+$2\eta_i/\sigma$, since the threshold spends at most $\eta_i/\sigma$
+in $I_i$ on either side of $s$. Replacing the tested excess by
+$(v-v_s(t))_+$ costs at most $\eta_i$, as the difference of exposure
+and tail lies in $[-1,1]$. Averaging the tail before taking the
+limit therefore gives
+\[
+ \left|J_{\nu_i}-
+ \big\langle(v-v_s(t))_+\big(A_{\delta_v,s}(t)-1/2\big)\big\rangle\right|
+ \le\eta_i(1+2v/\sigma).\qedhere
+\]
+\end{proof}% WidthBarrier.shrinking_slices
+
+By Lemmas~\ref{lem:run-bottom} and~\ref{lem:run-rows}, all hypotheses
+of Lemma~\ref{lem:sign} hold. Thus $S_*\int_0^1 Wj<0$, and
+Lemma~\ref{lem:run-slices} gives $J_{\nu_i}<0$ for every sufficiently
+large $i$. Fix one such slice. It gives G on the same minimizing
+game, proving Theorem~\ref{thm:existence}.

@@ -1,0 +1,308 @@
+\section{A near-linear bit budget by averaging continuations}\label{app:phases}
+We prove the upper bound in Theorem~\ref{thm:poly}. Normalize by
+the same-instance online optimum, so $V([n])=1$. If it is zero,
+always pass. The normalization is for existence. The read-only
+tables may require enumerating exponentially many sets.
+
+\paragraph{Parameters and phases.}
+For $0<\eps<1$ set
+\[
+\begin{aligned}
+ \eta&=\eps/100,& \ell&=\lceil\log_2(1/\eta)\rceil,&
+ \varpi&=10+8\ell,& \kappa&=20\varpi,\\
+ \tau&=\eta/(16\kappa \varpi),& \xi&=\exp(-\kappa/2),&
+ b_{\rm res}&=\lfloor\eta^7 n/3\rfloor .
+\end{aligned}
+\]
+Count time by the number of remaining labels. Starting at $n$,
+end phases at the numbers $\max(b_{\rm res},1)2^j\le n/2$ for integers
+$j\ge0$, in descending order. Include zero as the last end if
+$b_{\rm res}=0$. There are at most $\varpi$ phases since
+$n/\max(b_{\rm res},1)<6\eta^{-7}$. In a phase $s_0\to e$ the size after
+removing the current label runs from $s_0-1$ down to $e$.
+For $e>0$ we have $2e\le s_0\le4e$. The phase ending at zero
+starts at one. Reserve the last $b_{\rm res}$ offers for a single price test.
+
+Write $G_i(x)=\E(X_i-x)_+$, $p_i(x)=\Prb(X_i>x)$ and
+$y(x)=\sum_i p_i(x)$. Ignoring extra offers gives monotonicity
+of $V$ under inclusion. Also $\sum_{i\in S}G_i(V(S))\le V(S)$.
+Indeed, for each $i\in S$, induction bounds the other terms by
+$V(S-i)$ and the $i$ term by $G_i(V(S-i))$. Average over $i$
+and use the Bellman recursion. Hence $\sum_i G_i(1)\le1$,
+$y(2)\le1$ and for $x\ge0$,
+$\sum_i G_i(x)\le1+y(x)$ by comparing gains at $x$ and one.
+
+\paragraph{An auxiliary cash option.}
+At each positive end $e$ let $z_e$ be the least $x\ge0$ with
+$y(x)\le \kappa n/e$. This gives $z_e\le2$ and, if $z_e>0$,
+$\sum_i\Prb(X_i\ge z_e)\ge \kappa n/e$ by the left limit.
+Use $z_0=0$ if $b_{\rm res}=0$. Extend by $z_s=z_e$ for $e\le s<s_0$,
+by $z_{b_{\rm res}}$ below $b_{\rm res}$ and by $z_{n-1}$ at $n$. The price is
+nondecreasing in size. Set $U(S)=z_{b_{\rm res}}$ for $|S|\le b_{\rm res}$ and otherwise
+\[
+ U^-(S)=\frac1{|S|}\sum_{i\in S}\E\max\{X_i,U(S-i)\},\qquad
+ U(S)=\max\{z_{|S|},U^-(S)\}.
+\]
+Away from ends, waiting one step guarantees the floor. Also $U$
+is monotone under inclusion. Simulate the smaller game, ignoring
+the extra label. At any exercise, including terminal exercise,
+there are at least as many offers left and cash is at least as high.
+
+We use a sampling fact repeatedly. The expected product of
+nonnegative weights on a uniform subset of size $l$ is at most the
+$l$th power of their mean. Indeed at fixed sum, replacing two
+weights by their mean can only increase the expected product.
+A maximizer of minimum squared norm must have all weights equal.
+For a positive floor $z_e$, apply this to the failure probabilities.
+The chance of no qualifier in any fixed block of $l\ge e/2$
+positions is at most $\exp(-l\kappa/e)\le\xi$. At $e>b_{\rm res}$, passing up
+cash permits testing this price on the next $e-b_{\rm res}\ge e/2$ offers.
+Thus on a uniform $e$-set, $\E(U-U^-)\le2\xi$.
+At $b_{\rm res}>0$ take the first remaining offer at least $z_{b_{\rm res}}$.
+The expected positive shortfall from cash is again at most $2\xi$.
+Zero cash incurs no loss.
+
+\begin{lemma}[Short horizon]\label{lem:horizon}\status{Lean}
+The auxiliary game retains $U([n])\ge1-2\eta$.
+\end{lemma}
+\begin{proof}
+This is immediate for $b_{\rm res}=0$.
+Otherwise, for $t=|S|\ge2b_{\rm res}$ put $x=V(S)-\eta$,
+$x_i=V(S-i)-\eta$, $d_i=x-x_i\ge0$ and $r_i=1-p_i(x_i)$.
+The error $E(S)=(x-U(S))_+$ satisfies
+\[
+ t E(S)\le\sum_{i\in S} r_i E(S-i).
+\]
+Indeed shifting a continuation down by $\eta$ reduces the expected
+maximum by at most $\eta$. Decreasing it further from $x_i$ to
+$U(S-i)$ costs at most $r_i$ times the decrease.
+
+With sums over $S$, write $Q=\sum_i G_i(x)$, $Z=\sum_i p_i(x)$,
+$H(S)=(Q\exp(-Z))^{1/3}$. When $x>0$ we have
+$\eta\le Q\le1+Z$ and $H(S)\le1$. The lower bound follows from
+$V(S)\le\E\max_{i\in S}X_i\le x+Q$. For $x>0$ we claim the
+\emph{horizon contraction}
+\begin{equation}\label{eq:horizon}
+ \sum_i r_i H(S-i)\le(t-1/5)H(S).
+\end{equation}
+Write $q_i=p_i(x)$, $g_i=G_i(x)$,
+$\Delta_i=\sum_{j\ne i}(p_j(x_i)-p_j(x))\ge0$ and
+$Q_i=\sum_{j\ne i}G_j(x_i)$. The gain difference at the two
+prices is at most $d_i p_j(x_i)$ for label $j$. Consequently
+\[
+ \sum_i r_i d_i\le Q,\qquad
+ Q_i\le Q-g_i+d_i(Z-q_i+\Delta_i).
+\]
+For the first inequality the Bellman equation gives
+\[
+ \sum_i d_i=\sum_i G_i(V(S-i))\le\sum_i G_i(x_i)
+ \le\sum_i\bigl(G_i(x)+d_i p_i(x_i)\bigr).
+\]
+The last step uses $G_i(x_i)\le G_i(x)+d_i p_i(x_i)$, since only
+offers above $x_i$ can benefit from the price decrease. Bring the
+last terms to the left and use $r_i=1-p_i(x_i)$.
+The arithmetic--geometric mean inequality gives
+\[
+ \frac{3r_i H(S-i)}{H(S)}
+ \le r_i\exp(-\Delta_i)Q_i/Q+2r_i\exp(q_i/2).
+\]
+In the first terms the contribution of $Q-g_i$ sums to at most
+$t-1$ since $\sum g_i=Q$. For the rest use
+$(Z-q_i+\Delta_i)e^{-\Delta_i}\le Z+2/5$ and
+$\sum r_id_i/Q\le1$. The second terms sum to at
+most $2t-Z$ since $r_i\le1-q_i\le(1-q_i/2)^2$ and
+$\exp(-q_i/2)\ge1-q_i/2$. This proves the claim.
+
+At $t=2b_{\rm res}$ and $x>0$, testing $x$ for $b_{\rm res}$ offers gives
+$E(S)\le x\exp(-Z/2)\le\eta^{-1/3}H(S)$ by the sampling bound.
+For $x\le0$ the error vanishes at any size. Induction with~\eqref{eq:horizon} now gives
+\[
+ E(S)\le\eta^{-1/3}H(S)\prod_{j=2b_{\rm res}+1}^{t}(1-1/(5j))
+ \le\eta^{-1/3}H(S)\left(\frac{2b_{\rm res}+1}{t+1}\right)^{1/5}.
+\]
+Indeed $(1-1/(5j))^5\le(1+1/(5j))^{-5}\le j/(j+1)$.
+At $t=n$, $2b_{\rm res}+1\le3b_{\rm res}\le\eta^7 n$, so $E([n])\le\eta$.
+\end{proof}
+
+\paragraph{Which identities to keep.}
+In phase $s_0\to e$ with $e>0$ designate
+\[
+ K_e=\left\{i:\ \sum_{s=0}^{e-1}G_i(z_s)>e\tau\right\}.
+\]
+Take $K_0=[n]$ for the singleton phase. At each positive end $u$,
+$u\sum_i G_i(z_u)\le2\kappa n$. Each full interval $u\le s<2u$ below
+$e$ therefore contributes at most $2\kappa n$ to the sum over all labels.
+The first $\max(b_{\rm res},1)$ terms satisfy the same bound, using
+$\E X_i\le1$ if $b_{\rm res}=0$. Thus
+\[
+ e\tau |K_e|\le2\kappa(\varpi+1)n,\qquad
+ s_0|K_e|/n\le8\kappa(\varpi+1)/\tau .
+\]
+The second bound controls the expected number of designated labels
+still present when their phase begins, uniformly in $n$.
+
+\begin{lemma}[Exchanging two identities]\label{lem:exchange}\status{Lean}
+For $e>0$, exchanging two labels $i,j$ outside $K_e$ in a set of size $s\ge e$
+changes $U$ by at most
+\[
+ \frac1s\sum_{u=b_{\rm res}}^{s-1}\bigl(G_i(z_u)+G_j(z_u)\bigr)\le2\tau .
+\]
+\end{lemma}
+\begin{proof}
+Induct on $s$ for the first bound. At size $b_{\rm res}$ the values agree.
+If $b_{\rm res}=0$ start at $s=1$ with a common empty continuation.
+Multiply the Bellman difference by $s$. For the exchanged member
+the continuations coincide and are at least $z_{s-1}$. This gives
+the final summand. For the other $s-1$ choices use induction and the
+Lipschitz property of the maximum, also valid at cash exercise.
+For the second bound extend the sum to zero and use that its
+summands decrease with $u$, so their average is largest at $s=e$
+among the sizes considered. The intermediate sum bound is proved
+here in the text. The verification table records the final bound $2\tau$.
+\end{proof}
+
+\paragraph{The rule.}
+Let $i$ be the current identity, $x$ its mark, $R$ the unseen set
+after removing $i$, $s=|R|$ and $Q_e=R\cap K_e$. Accept exactly when
+\[
+ x>\mu,\qquad
+ \mu=\frac{1}{|\mathcal R|}\sum_{R'\in\mathcal R} U(R'),\qquad
+ \mathcal R=\{R'\subseteq[n]\setminus\{i\}: |R'|=s,\ R'\cap K_e=Q_e\}.
+\]
+The table key uses $s,i,Q_e$. The rule never exercises intermediate
+cash. On the last $b_{\rm res}$ offers use the terminal test above, including
+ties. We first analyze exact access to $Q_e$.
+
+\begin{lemma}[Paying once per crossing]\label{lem:crossing}\status{Lean}
+At each rank charge the difference between $\max(x,U(R))$ and
+the value of the chosen action with rejection priced at $U(R)$.
+Even if charged after stopping, these losses have expected sum at
+most $8\kappa\tau$ per positive phase and $\eta/2$ in total.
+\end{lemma}
+\begin{proof}
+Conditional on $s,i,Q_e,x$ under the original permutation, $R$ is
+uniform over the sets in the lookup. Write $F=U(R)$. The conditional
+mean action loss is
+\[
+ \E(x-F)_+-(x-\mu)_+
+ \le \operatorname{Cov}(F,\ind_{\{F\ge x\}}).
+\]
+Use the supporting line of $v\mapsto(x-v)_+$ at $F$ with slope
+$-\ind_{\{F<x\}}$. This also handles ties.
+
+For fixed labels $Q_e$ and a uniform $u$-subset $A$ of a disjoint
+population let $f(A)=U(Q_e\cup A)$. If exchanges at size $u$ change
+$f$ by at most $\lambda$, we have the \emph{deletion covariance bound}
+\begin{equation}\label{eq:covariance}
+ \operatorname{Cov}(f,\ind_{\{f\ge x\}})
+ \le\lambda\,\E\sum_{j\in A}
+   \ind_{\{f(A)\ge x>f(A-j)\}} .
+\end{equation}
+Induct from $u=0$. Expose a uniform first member $j$.
+In the recursion move $j$ to the fixed set, leaving $u-1$ random
+members. The exchange bound still applies at the same total size.
+Conditional covariance therefore charges the other members by induction.
+For the covariance of the conditional means take two independent
+first choices $j,k$ and half the expected product of the differences
+of their two means. Transposing $j,k$ pairs their completions.
+The means of $f$ differ by at most $\lambda$. Bound the difference
+of the indicator means in absolute value by the probability of
+disagreement under this pairing. By symmetry half that probability
+is the chance of a change from one to zero. Then $k$ was absent and
+deleting $j$ alone brings $f$ below $x$ by monotonicity. This is
+the remaining charge. Indeed, conditional on the completed subset,
+$j$ is uniform in it. The two charges have coefficients $(u-1)/u$
+and $1/u$ on its deletion sum.
+
+Apply~\eqref{eq:covariance} with $\lambda=2\tau$ to the undesignated labels
+excluding $i$. Enlarge the deletion sum to all of $R$ and average
+over $Q_e$. It becomes $s$ times the chance of crossing $x$ on
+deleting a uniform member of a uniform $s$-subset excluding $i$.
+For fixed $i,x$ couple all these subsets by one uniform deletion
+order. Monotonicity gives at most one crossing. The action loss
+vanishes when $x\le z_e$ and in the singleton phase. Since $s\le s_0$
+and each identity has probability $1/n$ at each rank, the total
+action loss in a positive phase is at most
+$2\tau s_0 y(z_e)/n\le8\kappa\tau$. All phases cost at most $\eta/2$.
+\end{proof}
+
+\begin{lemma}[Access to the exact sets]\label{lem:ideal}\status{Lean}
+With the exact designated remainder the rule earns at least
+$U([n])-2\varpi\xi-\eta/2$.
+\end{lemma}
+\begin{proof}
+At a reached decision let $S=R\cup\{i\}$ and let $Y$ be $x$ on
+acceptance and $U(R)$ otherwise. Decompose
+\[
+ U(S)-Y=(U(S)-U^-(S))+(U^-(S)-\max\{x,U(R)\})
+                          +(\max\{x,U(R)\}-Y).
+\]
+Sum up to stopping or the terminal block. The left side telescopes,
+and the middle term has mean zero given the past, which determines
+$S$ and reach. For the two nonnegative charges we can drop reach
+and average over the unconditional permutation. Cash costs at most
+$2\varpi\xi$ including the terminal shortfall. Lemma~\ref{lem:crossing}
+bounds the remaining charge by $\eta/2$.
+\end{proof}
+
+\paragraph{Encoding the sets.}
+Put
+\[
+ N_*=\left\lceil12\kappa(\varpi+1)\eta^{-7}/\tau\right\rceil,\qquad
+ d_{\rm cap}=\left\lceil32\kappa(\varpi+1)/\tau+2\kappa\right\rceil .
+\]
+For $e>0$ use $n/e<6\eta^{-7}$ in the bound for $e\tau|K_e|$.
+This gives $|K_e|\le N_*$, also true at zero since $b_{\rm res}=0$
+implies $n<3\eta^{-7}$.
+As in set reconciliation~\cite{mtz}, we want an additive record
+that distinguishes small sets. For $d=|K_e|$ choose a prime
+$q$ in $((d+2)^{2d_{\rm cap}},2(d+2)^{2d_{\rm cap}}]$ by Bertrand's postulate.
+Independent uniform weights modulo $q$ give any two distinct sets
+of size at most $d_{\rm cap}$ the same sum with probability $1/q$, by fixing
+all but one weight in the symmetric difference. There are at most
+$(d+1)^{d_{\rm cap}}$ such sets by padding sorted lists. A union bound gives
+fixed weights separating all of them.
+
+Maintain a separate sum for each phase, initialized to the weights
+of its designated set. Subtract the current weight whenever applicable,
+starting at rank one even for later phases. Decode the sum after
+subtraction to recover $Q_e$ if its size is at most $d_{\rm cap}$. Choose arbitrary
+actions on impossible keys. No overflow indicator is stored.
+In total this uses at most
+\[
+ \varpi\bigl(2d_{\rm cap}\lceil\log_2(N_*+2)\rceil+1\bigr)
+\]
+bits, the budget of Theorem~\ref{thm:poly}. Thus,
+$\varpi,\kappa=O(1+\ln(1/\eps))$, $d_{\rm cap}=O(\eps^{-1}(1+\ln(1/\eps))^4)$ and
+$N_*=O(\eps^{-8}(1+\ln(1/\eps))^4)$, giving $O(\eps^{-1}(1+\ln(1/\eps))^6)$ bits.
+Here $N_*$ bounds the number of label identities in each $K_e$.
+Only the residues occupy writable memory.
+
+\begin{lemma}[Effect of encoding]\label{lem:encoding}\status{Lean}
+Replacing exact sets by the decoded residues costs at most $\varpi\xi$
+in expected payment. The encoded controller earns at least $1-4\eta$.
+\end{lemma}
+\begin{proof}
+At entrance the number $J_e$ of designated labels remaining has
+mean $s_0|K_e|/n\le(d_{\rm cap}-2\kappa)/4$. Applying the sampling bound to
+weights $\exp(\ind_{\{i\in K_e\}})$ gives
+$\E\exp(J_e)\le\exp(2\E J_e)$, hence $\Prb(J_e>d_{\rm cap})\le\xi$.
+To charge overflow only once per phase, let $r_e(S)$ be the
+probability that a uniform subset of $S$ of size $\min(s_0,|S|)$
+contains more than $d_{\rm cap}$ members of $K_e$. Before entrance this
+is the conditional risk of overflow. Thereafter it is an indicator
+that can only decrease. Thus $r(S)=\sum_e r_e(S)$ cannot increase
+in expectation under a uniform deletion.
+
+By backward induction the exact rule earns at most $r(S)$ more
+than the encoded rule from $S$. For $r(S)\ge1$ use
+$V(S)\le1$ and nonnegative rewards. Otherwise the current register fits
+or the terminal test applies. Indeed, an oversized current set gives
+$r_e(S)=1$ since $|S|\le s_0$. Both rules agree. On continuation apply
+induction and average over the deleted label, dropping the continuation
+indicator on the nonnegative risk. Hence the loss is at most
+$r([n])\le \varpi\xi$.
+
+Finally $3\varpi\xi\le\eta$ since $3\varpi\exp(-10\varpi)\le2^{-\varpi}\le2^{-\ell}$.
+The total loss is at most $2\eta+\eta/2+3\varpi\xi\le4\eta\le\eps$.
+\end{proof}

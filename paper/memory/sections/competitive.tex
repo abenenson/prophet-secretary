@@ -1,0 +1,215 @@
+\section{Competitive memory and the running game}\label{sec:competitive}
+The examples testing $V(I)$ do not put the unrestricted ratio
+$V(I)/P(I)$ near its infimum. We instead perturb a game
+attaining the running-reward infimum. To interpret a loss against that
+benchmark as a cost of memory we will need the comparison with $C$. The perturbation makes
+the number of remaining labels in one population valuable to an
+unrestricted player. A small controller cannot use that information
+well enough to compensate for depletion of the population.
+
+\subsection{Running reward and depletion}
+Consider a sure price $a\ge0$ at a uniform date, a stream of positive
+marks of finite intensity measure $\Lambda$ with finite first moment,
+and a running rate $d\ge0$ until stopping or expiry.
+Set $\lambda_*=\Lambda((0,\infty))$ and
+\[
+ R=d+a+\int_a^\infty(1-e^{-\Lambda((x,\infty))})\,dx,\qquad
+ (\mathcal K f)(h)=\int_0^h e^{-\lambda_*(h-x)}f(x)\,dx .
+\]
+We specify the numerator by first-event iteration to make the
+comparison hypothesis precise. Start with $\Xc{}_0=U_0=0$ and put
+\[
+ \begin{aligned}
+ \Xc{}_{j+1}&=\mathcal K\left(x\mapsto d+\int\max(c,\Xc{}_j(x))\,d\Lambda(c)\right),\\
+ U_{j+1}&=\mathcal K\left(x\mapsto xd+\int\max(xc,U_j(x))\,d\Lambda(c)
+                          +\max(a,\Xc{}_j(x))\right).
+ \end{aligned}
+\]
+Here $\Xc{}(h)=\sup_j \Xc{}_j(h)$ is the continuation without the sure
+offer. While it is due use $\Yc{}(h)=\sup_j U_j(h)/h$ for $h>0$ and
+$\Yc{}(0)=a$. The factor $h$ in the pending equation clears the density
+of the uniform sure date. Define $\Cr=\inf_{R>0}\Yc{}(1)/R$ over these
+parameters. The Poisson constant in~\cite{paperi} omits running payments.
+
+\paragraph{The base game.}
+We seek a minimizer with $d>0$, atomless $\Lambda$ and bounded
+marks. We require that $\Xc{}$ and $\Yc{}$ have a common
+positive lower slope on $[0,1]$, meaning each increment over
+$h<h'$ is at least $\sigma(h'-h)$ for some $\sigma>0$.
+There is one further requirement on this same game.
+
+Given sure date $s$ use threshold $v_s(t)=\Yc{}(1-t)$ up to $s$
+and $\Xc{}(1-t)$ afterwards, extending the schedule beyond any stop.
+Take the sure offer if $a>\Xc{}(1-s)$. For measure $\mu$ write
+\[
+ q_s(t,c)=\ind_{\{c>v_s(t)\}},\qquad
+ A_{\mu,s}(t)=\int_0^t\int q_s(u,c)\,d\mu(c)\,du .
+\]
+Let $Z_s(t)=e^{-A_{\Lambda,s}(t)}$ except that it is zero after
+a scheduled sure acceptance.
+
+The coefficient $J_\nu$ below measures the first-order change in
+payment when several chances to see a mark from a slice $\nu$ are
+consolidated into one. Survival up to $t$ raises the conditional
+chance of a success, giving the term $A_{\nu,s}(t)$. A larger mark
+in the same sample can hide the tested mark, giving the subtracted
+upper tail. We require a probability measure $\nu$
+and $0<\lambda_0\le1$ with $\lambda_0\nu\le\Lambda$ and
+\[
+ J_\nu=\int_0^1\!\!\int_0^1 Z_s(t)
+ \int(c-v_s(t))_+\bigl(A_{\nu,s}(t)-\nu((c,\infty))\bigr)
+ \,d\nu(c)\,dt\,ds<0 .
+\]
+A base game G comprises all these data, including the negative
+slice. Attainment alone does not settle the sign.
+
+Singhal~\cite[Proposition~3.3, Theorem~5.4]{singhal} proved attainment
+in a running-reward relaxation. Lemma~4.1 there gives a common lower
+slope at finite intensity. Almost sure uniqueness of the maximum in
+Theorem~5.4 rules out stream atoms above the sure price in the game
+of Corollary~13.1, since two arrivals at such an atom with none above
+it would tie for the maximum. For $\Cr$ itself we prove attainment and
+regularity without identifying the two models, and construct a dominated
+slice with negative depletion. The entire proof is checked in Lean~4.
+
+\begin{theorem}[A regular extremal running game with a negative depletion slice]\label{thm:existence}\status{Lean}
+There is a base game G. In particular the infimum defining $\Cr$ is
+attained with positive drift, bounded atomless marks, a common positive
+lower slope and a dominated slice with $J_\nu<0$.
+\end{theorem}
+\begin{proof}
+Appendix~\ref{app:existence} first caps the stream intensity and
+then proves a uniform bound that removes the cap. At a minimizer,
+variations of the drift, sure price and stream law give two
+stationarity equations at the lowest support price. Restricting the
+stream to shrinking intervals there gives slices whose depletion
+coefficients converge to a positive multiple of the integral in
+Lemma~\ref{lem:sign}. The certified strict sign gives a negative
+coefficient for all sufficiently small intervals in this sequence.
+\end{proof}
+
+\paragraph{Comparison hypothesis (H).}
+Assume $\Cr\le C$. Since Theorem~\ref{thm:hard}
+proves $C\le\Cr$, (H) is equivalent to $\Cr=C$. Under an exact identification of the models,
+which we do not verify, (H) follows from Singhal's unrefereed
+attainment result~\cite[Section~13, Corollary~13.1, p.~123]{singhal}.
+The reported stream has one positive sure offer, unit running reward
+and $0.04<\lambda<0.65$ in that paper's notation, with unrestricted
+constant $c$ corresponding to our $C$.
+Proposition~2.3 of~\cite[\S2.4]{singhal} gives $V\ge cP$ throughout
+the enlarged class of~\cite[\S2.3]{singhal}. Under the same identification,
+taking the infimum over running games would give $C\le\Cr$.
+We prove this direction directly in Section~\ref{sec:comparison}.
+Our proof of Theorem~\ref{thm:existence} uses neither the preprint
+nor its companion~\cite[Theorem~1.1]{companion}.
+
+\pagebreak
+\subsection{One hard instance for many controllers}\label{sec:comparison}
+The next theorem turns the negative slice of G into one finite input
+on which every small controller falls short of $\Cr$ by order $1/m$.
+The instance is fixed before the controller is chosen.
+\begin{theorem}[Competitive obstruction]\label{thm:hard}\status{Lean}
+There are integers $Q,m_0\ge4$ and
+$\alpha,\chi,c\in(0,1]$
+such that for every $m\ge m_0$ and $N\ge Qm$ one finite-support
+instance with a sure offer and two independent populations of
+$m,N$ offers, i.i.d.\ within each population, has the following
+property. Every $(k,S)$ controller with $k\le\alpha m$ and
+$1\le S\le m^\chi$ earns ratio at most $\Cr-c/m$, even given
+the sure history for free. Consequently there are $a_0,s_0>0$ with
+\[
+ B(k,S)\le \Cr-\frac{a_0}{1+k+S^{s_0}}
+ \qquad(k\ge0,\ S\ge1).
+\]
+In particular $B(0,S)<\Cr$ for every fixed $S\ge1$ and
+$\Cr-B(k,1)\ge c_0/(1+k)$ for some $c_0>0$.
+If (H) also holds, both obstructions transfer from $\Cr$ to $C$.
+Moreover $B(k,S)\le C$ for $S\ge1$ and
+\[
+ D_k\le B(k,1),\qquad \Cr-D_k\ge c_0/(1+k),\qquad C\le\Cr .
+\]
+Under (H), $c_0/(1+k)\le C-D_k\le C/(4k+1)$ for $k\ge1$.
+\end{theorem}
+
+\paragraph{Comparing the benchmarks.}
+Every controller earns at most $V$, even with dates
+(Section~\ref{sec:model}). Taking the supremum on each finite-support
+input and then the infimum gives $B(k,S)\le C$ for $S\ge1$, since finite
+supports give the same infimum of $V/P$ as general laws~\cite{paperi}.
+Restricting the infimum defining $D_k$ to finite supports can only
+raise it. There a one-state controller simulates any flag rule by
+reading just the presence fields of its $k$ designated records and
+ignoring dates. The permutation law is unchanged, so $D_k\le B(k,1)$.
+Applying the one-state bound above and Theorem~\ref{thm:flags} gives
+\[
+ \frac{C}{1+1/(4k)}\le D_k\le B(k,1)\le\Cr-\frac{c_0}{1+k}
+ \qquad(k\ge1).
+\]
+Letting $k\to\infty$ gives $C\le\Cr$ without (H). Thus (H) is
+equivalent to $C=\Cr$. If $C<\Cr$, even unrestricted play falls short
+of $\Cr$ in the worst case, and the joint bound follows already from
+$B(k,S)\le C$ by taking $a_0\le\Cr-C$. If $C=\Cr$, then $B(0,S)<C$
+for every fixed $S\ge1$ and $c_0/(1+k)\le C-D_k\le C/(4k+1)$.
+Thus $C-D_k=\Theta(1/k)$, and the upper and lower budgets in
+Theorem~\ref{thm:rates} match.
+
+\paragraph{The one-state gap.}
+Without records, fixing the ordered dates and seed as in
+Section~\ref{sec:model} turns a one-state rule into a first-eligible
+table. Each such table uses one state, so the suprema agree on every
+finite input. Thus Theorem~\ref{thm:flags} and~\cite{paperi} give
+\[
+ B(0,1)=\cf=D_0,\qquad B(0,1)+10^{-11}\le C
+\]
+without using the running game. Under (H),
+Theorem~\ref{thm:hard} extends the strict gap against $C$ to every
+fixed $S\ge2$.
+
+\paragraph{The common instance.}
+Use G from Theorem~\ref{thm:existence}. Fix the population sizes and laws
+before the controller chooses its labels. In the first
+population each offer represents the maximum of a small Poisson
+sample of slice marks. In the second population rare prizes supply
+the running reward.
+
+For the rule using the original thresholds the resulting loss is
+$-\lambda_0^2 J_\nu/m+O(m^{-2}+N^{-1})$ in payment. A rival can
+improve mainly on offers close to a threshold. There the sign of
+the correction depends on a hidden count. The same prediction
+argument as for the two-law example, now applied to disagreement
+on surviving paths, bounds the improvement. Appendix~\ref{app:depletion}
+gives the estimates. For the joint inequality take $m$ the ceiling
+of $\max(m_0,k/\alpha,S^{1/\chi})$ and $N=Qm$.
+
+\subsection{Converting the gap into budgets}
+\begin{theorem}[Competitive rates]\label{thm:rates}\status{Lean (finite bounds); rates in text}
+Consider one sure offer and two nonempty populations, each i.i.d.,
+or at most $d_0$ laws for fixed $d_0\ge3$. For large
+$T=\min(n,1/\eps)$, with $T=n$ at $\eps=0$, either $O(\log_2 T)$
+writable bits without records or $O(T)$ flags without writable state
+suffice for $(C-\eps)P$ unconditionally. Both constructions ignore
+arrival dates. For $(\Cr-\eps)P$ the necessary budgets are
+$\Omega(\log_2 T)$ bits and $\Omega(T)$ flags, respectively
+(deduced below). Under (H) the lower bounds hold for $(C-\eps)P$
+as well.
+\end{theorem}
+\begin{proof}
+For positive error put $k=\min(n,\lceil1/(2\eps)\rceil)$ and at
+zero error use $n$. When $k<n$, Theorem~\ref{thm:flags} leaves
+at least $\eps/2$ slack since $C\le1$. Use sufficiently accurate
+rounding and finite padding. The same rounding preserves identical
+laws. The comparison Bellman value is unchanged by permuting
+retained labels of one law, by induction on the remaining set.
+Hence the tests require only counts of retained labels by law
+and the current slot. At most $d_0\lceil\log_2(k+1)\rceil$ bits
+suffice, taking $d_0=3$ for the two populations. At $k=n$ use
+exact play.
+
+For the lower bounds choose
+$m=\lfloor\min((n-1)/(1+Q),c/(2\eps))\rfloor$, omitting the
+second term at zero. For large $T$ this is $\Theta(T)$, at least
+$m_0$, and $N=n-1-m\ge Qm$. Theorem~\ref{thm:hard} gives a strict
+shortfall from $\Cr-\eps$, hence from $C-\eps$ under (H). Taking $k=0$ forces more than
+$\chi\log_2 m$ bits, while $S=1$ forces more than $\alpha m$
+designations. Both benchmarks are global even on these restricted families.
+\end{proof}

@@ -1,0 +1,229 @@
+\section{Introduction}\label{sec:intro}
+A seller sees independent nonnegative offers in uniformly random order.
+The seller knows all distributions and sees each buyer's identity and
+price, but must accept or reject immediately. Only one sale is possible.
+An optimal seller can forget every rejected price. The identities
+of the buyers still to come determine how much it is worth waiting.
+A bitmap for that set uses $n$ bits. How much of it is necessary?
+
+\paragraph{The answer in brief.}
+Approximating the online optimum within a factor $1-\eps$ on finite
+supports costs polynomially many bits in $1/\eps$, independent of $n$
+(Theorem~\ref{thm:poly}). For at most $r$ laws with $r\ge2$ fixed, the cost
+falls to $\Theta_r(\log_2\min(n,1/\eps))$ bits as the minimum grows (Theorem~\ref{thm:uniform}).
+Against the prophet, $k$ arrival flags lose $O(1/k)$ from $C$, the best
+worst-case fraction of the expected maximum an unrestricted seller can
+guarantee, and $\Theta(1/k)$ under the comparison below
+(Theorems~\ref{thm:flags} and~\ref{thm:hard}).
+
+\paragraph{Competing with the prophet.}
+A flag records whether a buyer chosen before play has arrived.
+Let $D_k$ be the worst-case supremum ratio with $k$ flags.
+We prove that a regular game with a negative depletion slice attains
+the running-reward infimum $\Cr$ (Theorem~\ref{thm:existence}).
+We also prove $C\le\Cr$ (Theorem~\ref{thm:hard}). If $C<\Cr$, even unrestricted
+play falls short of $\Cr$ in the worst case. If $C=\Cr$, every fixed
+number of states without extra records falls strictly short of $C$,
+$C-D_k=\Theta(1/k)$ and the budgets of Theorem~\ref{thm:rates} match.
+The comparison hypothesis (H), $\Cr\le C$, is therefore equivalent to $\Cr=C$.
+
+\begin{table}[!b]
+\centering
+\caption{Memory and computation. Rows 1--4 assume finite supports.
+Write $P$ for the expected maximum and $B(0,S)$ for the guarantee with
+$S$ states alone. Here \mbox{$T=\min(n,1/\eps)$} ($T=n$ at zero error),
+\mbox{$0<\theta<1/6$} and \mbox{$m_\theta=\min(r,\lfloor\eps^{-\theta}\rfloor)$}.
+The lower rates derived in the text follow from Theorems~\ref{thm:index} and~\ref{thm:hard}.
+Theorem~\ref{thm:hard} proves $C\le\Cr$ in Lean.}\label{tab:summary}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.235\linewidth}>{\raggedright\arraybackslash}p{.285\linewidth}>{\raggedright\arraybackslash}p{.44\linewidth}@{}}
+\toprule
+Target or question & Earlier bound & This paper\\
+\midrule
+$(1-\eps)V$, any number of laws &
+$n$ bits for the oracle policy~\cite[Lemma~2.1]{dgrtt} &
+$\soft(\eps^{-1})$ bits suffice, $\Omega_\theta(\eps^{-\theta})$
+needed (Theorem~\ref{thm:poly})\\
+One law & Rank determines the continuation & Zero bits even for $V$ (Theorem~\ref{thm:uniform})\\
+$(1-\eps)V$, at most $r$ laws, fixed $r\ge2$ &
+$(r-1)\lceil\log_2(n+1)\rceil$ bits~\cite[\S2.2]{dgrtt} &
+$\Theta_r(\log_2 T)$ bits (Theorem~\ref{thm:uniform})\\
+$(1-\eps)V$, at most $r$ laws, $2\le r\le n$, $n\ge3$ &
+Same grouped recursion &
+$\Omega_\theta(m_\theta\log_2(1+\min(n/m_\theta,1/\eps)))$ bits
+(Theorem~\ref{thm:index}, Appendix~\ref{app:index})\\
+Computing a policy, listed rational data &
+PTAS~\cite{dgrtt} &
+EPTAS and bracket for $V$, charged exponent 84 (Theorem~\ref{thm:eptas})\\
+\midrule
+Ratio to $P$, $k$ flags &
+$(1-O(\log k/k))C$~\cite[proof of Theorem~5]{deposit} &
+$D_k\ge C/(1+1/(4k))$ and $\Cr-D_k=\Omega(1/k)$, hence
+$C-D_k=\Theta(1/k)$ under (H) (Theorems~\ref{thm:flags} and~\ref{thm:hard})\\
+One state, no records &
+$\cf+10^{-11}\le C$~\cite{paperi} &
+$B(0,1)=\cf$, hence a strict gap below $C$ (Section~\ref{sec:competitive})\\
+Fixed $S\ge2$ states, no records &
+--- &
+$B(0,S)<\Cr$, hence $B(0,S)<C$ under (H) (Theorem~\ref{thm:hard})\\
+$(C-\eps)P$, general laws & --- &
+$O(T)$ flags suffice (Theorem~\ref{thm:flags})\\
+One sure offer and two nonempty populations, each i.i.d., or at most
+$d_0$ laws for fixed $d_0\ge3$ & --- &
+$O(\log_2 T)$ bits or $O(T)$ flags suffice for $(C-\eps)P$.
+The lower bounds target $(\Cr-\eps)P$
+(Theorem~\ref{thm:rates})\textsuperscript{$\dagger$}\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+$^\dagger$ The lower bounds measure the cost of memory only if $C=\Cr$, equivalently under (H) (Section~\ref{sec:comparison}).
+\end{minipage}
+\end{table}
+
+\paragraph{Our main result.}
+Write $V(I)$ for the best online expected payment.
+Let $\bits(\eps)$ be the least budget that permits $(1-\eps)V(I)$ on
+every finite-support input $I$. We count every bit that persists
+between offers. Rank and an instance-specific read-only table are
+free.
+
+\begin{theorem}[Memory for the online optimum]\label{thm:poly}\status{Lean (finite bounds); rate in text}
+For every $0<\theta<1/6$, as $\eps\downarrow0$,
+\[
+ \bits(\eps)=\Omega_\theta(\eps^{-\theta}),\qquad
+ \bits(\eps)=\soft(\eps^{-1}).
+\]
+The upper bound uses a deterministic rule with rank as its only clock. The lower bound holds even with visible arrival dates and
+independent randomization.
+\end{theorem}
+
+\paragraph{Why a free table hides no memory.}
+A table fixed before play cannot record who has arrived.
+Even a pointer into it must fit in the state. Thus the lower bound
+survives unlimited preprocessing and computation during play. Averaging
+over the seed on the same input extends it to randomized rules.
+
+\paragraph{The exponent gap.}
+Theorem~\ref{thm:poly} rules out any budget polylogarithmic in $1/\eps$
+and gives a polynomial one independent of $n$. The exponent $1/6$
+comes from the price and probability scales needed to isolate a question
+about the past and make a wrong answer costly (Appendix~\ref{app:index}).
+The message bound alone does not impose it. Closing the gap $[1/6,1]$
+is the first open problem in Section~\ref{sec:synthesis}.
+
+\paragraph{Computing the policy.}
+Our EPTAS for listed rational inputs uses coarser memory
+(Theorem~\ref{thm:eptas}). It flags $s$ buyers, with $s$ bounded in
+terms of accuracy alone. Pooling the rest gives a table of at most
+$2^s(n+1)$ entries and a certified interval for $V$.
+
+\paragraph{The cost of pooling buyers.}
+Write $P(I)=\E\max_i X_i$, so $C=\inf_I V(I)/P(I)$ over instances with
+\mbox{$0<P(I)<\infty$}. With one law rank alone suffices for $V$,
+even when $V/P$ is far above $C$. Conversely, earning $CP$ can leave
+a seller well short of $V$. With one state and no records the best
+guarantee equals the first-eligible constant $\cf$, which lies at least
+$10^{-11}$ below $C$ by our companion paper~\cite{paperi}.
+
+Cristi and Ziliotto~\cite[Proposition~1.7, Step~3(a)]{cz} give the
+direct precursor to our flag rule, retaining distinguished labels and
+pooling the rest. The construction in~\cite[proof of Theorem~5]{deposit}
+gives $(1-O(\log k/k))C$ using time and the set of outstanding
+distinguished labels. We remove the logarithm by measuring the cost of
+pooling each label over all prices. The transfer from the pooled model
+preserves the lower bound on the supremum. The leading constant $1/8$
+is sharp for the Poisson proxy comparison.
+
+\begin{theorem}[Designated arrivals]\label{thm:flags}\status{Lean}
+Let $D_k$ be the infimum over instances of the supremum ratio
+to $P$ using at most $k$ flags chosen before play. For general laws $D_0=\cf$, the first-eligible
+constant defined in~\cite{paperi}. For $1\le m_f<k$,
+\[
+ D_k\ge\frac{C}{1+(1+1/m_f)/(8(k-m_f))}.
+\]
+For every $k\ge1$ we also have $D_k\ge C/(1+1/(4k))$.
+\end{theorem}
+
+\subsection{Related work}
+\paragraph{Prophet secretary and its constants.}
+We study prophet secretary with random order and linear payoff~\cite{cfhov,ehlm}. Azar, Chiplunkar
+and Kaplan~\cite{ack} surpassed the $1-1/e$ guarantee, while Bubna
+and Chiplunkar~\cite{bc} bounded $C$ from above by $0.7254$.
+Giambartolomei, Mallmann-Trenn and Saona~\cite{gms} improved this
+upper bound to $0.7235$.
+Among rules without writable state, Correa, Saona and
+Ziliotto~\cite{csz} studied blind strategies based on quantiles
+of the maximum. Chen, Huang, Li and Tang~\cite{chlt} obtained a
+$0.688$ guarantee using identity-dependent tests. Li~\cite[Theorem~6.2]{li}
+bounds randomized regular precommitted thresholds that scale a
+common curve by the expected maximum. First-eligible tables allow
+arbitrary dependence on all the laws, rank, current identity and mark.
+
+Singhal~\cite[Proposition~3.3 and Theorem~5.4]{singhal}
+establishes existence and normalization of an extremal game in a
+running-reward relaxation. Theorem~1.1 there rules out attainment
+of $C$ at any fixed finite number of offers. Our finite examples
+test a different restriction, the number of states.
+
+\paragraph{Computing the online optimum.}
+Papadimitriou et al.~\cite{ppsw} approximate the online optimum
+in stochastic matching with arriving vertices. Here the benchmark
+is the best online payment from a single sale in random order.
+D\"utting et al.~\cite{dgrtt} give a PTAS (EC 2023 and
+\emph{Mathematics of Operations Research}, 2026). Their EC
+Theorem~1.2 and Corollary~1.3 give $n^{f(\eps)}$ operations for
+approximating the value and finding a strategy. For general
+distributions, Theorem~D.7 and Corollary~D.8 of the full version
+(arXiv:2305.11144v1) give the operation bound
+$n^{(1/\eps)^{\mathrm{poly}(1/\eps)}}$. The exponent grows with $1/\eps$.
+
+The policy queries an approximate value oracle on the remaining
+instance~\cite[Lemma~2.1, full version]{dgrtt}, so an $n$-bit mask and
+a read-only table suffice. The grouped recursion~\cite[Section~2.2]{dgrtt}
+keeps one count per group, each potentially as large as $n$. The scheme
+also uses frontloading, which resolves a block's uncertainty at its start
+and keeps a success as an outside option. Theorem~\ref{thm:poly} removes
+$n$ from the bit bound even when all laws differ. Its lower bound
+survives unlimited computation during play.
+
+AmaniHamedani et al.~\cite[Theorem~3 and Remark~1]{aaiks} give a
+randomized scheme for Bayesian optimal stopping that extends to
+conditionally exchangeable observations. Their count of arithmetic
+operations and oracle calls also has an exponent growing with $1/\eps$.
+Teng and Yang~\cite[Theorem~4.1 and Lemma~4.2]{ty} show that computing
+either an optimal policy or the exact online value is \#P-hard.
+
+Theorem~\ref{thm:eptas} fixes the exponent on binary input length
+in an explicit charged word model. The parameter factor is doubly exponential
+in $1/\eps$, so the result is of structural rather than practical interest.
+We are not aware of an earlier EPTAS for this problem. The EPTASs
+of Liu et al.~\cite{lps} and Segev and
+Singla~\cite{ss} concern free order, where the decision maker chooses
+the order of inspection.
+
+\paragraph{Memory-bounded stopping and selection.}
+Rubin and Samuels~\cite[pp.~627--628]{rs} minimize expected rank
+while remembering one individual for comparisons and selecting
+only on arrival. Qiao and Zhang~\cite{qz} use
+$O(\log k)$ words for the $k$-secretary problem, where the selection budget plays
+a different role from the number of labels remembered here.
+Banerjee, Jiang and Munagala~\cite{bjm} give an impossibility for
+current-item rules under adversarial order and an excess-gain objective
+with general utilities. Their Section~7 asks about constant bits
+in that model. In random order with linear payoff, our two-law
+lower bound turns a stopping decision into a test for a small
+imbalance, as in finite-memory hypothesis testing~\cite{hc} and the
+coin problem~\cite{bgw,bgz,bv}.
+
+\paragraph{Poissonization and pooling.}
+Harb~\cite{harb} uses Poissonization and splits an offer into
+independent pieces whose maximum preserves its law. Cristi and
+Ziliotto~\cite[Proposition~1.7, Step~3(a)]{cz} pool labels by taking
+the geometric mean of their distribution functions. Our arithmetic
+mixture can change the expected maximum. We bound the loss by
+comparing tail probabilities with a Poisson replacement. The
+one-special-item setting of Li, Liang and Ye~\cite{lly} also differs
+from our hard family with two populations.

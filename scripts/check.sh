@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Check the library, its axiom reports and the published adaptivity paper.
+# Run bash scripts/check.sh to build both papers' Lean results, check their
+# axiom reports and examples, and audit each verification table separately.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
@@ -40,11 +41,16 @@ first = Path("ProphetSeparation/First.lean").read_text()
 window = Path("ProphetSeparation/WindowStrong/Result.lean").read_text()
 conflict = Path("ProphetSeparation/Conflict/Result.lean").read_text()
 readme = Path("README.md").read_text()
+guides = [Path("paper") / key / "README.md" for key in ("adaptivity", "memory")]
+adaptivity_guide, memory_guide = (path.read_text() for path in guides)
+for filename in ("README.md", "CITATION.cff", *guides):
+    if re.search(r"[⟦⟧]|\b(?:TODO|TBD)\b", Path(filename).read_text()):
+        sys.exit(f"Unresolved placeholder in {filename}")
 checks = [
     ("theorem c_first_ge_720 : (720 : ℝ) / 1000 ≤ c_first :=" in calibration,
      "first-eligible lower bound"),
     ("theorem c_adaptive_ge_720 : (720 : ℝ) / 1000 ≤ c_adaptive :=" in calibration, "general lower bound"),
-    ("0.720 ≤ `c_first` < 0.722260" in readme, "README first-eligible guarantee"),
+    ("0.720 ≤ `c_first` < 0.722260" in adaptivity_guide, "Adaptivity guide first-eligible guarantee"),
     ("(720 / 1000) * General.prophet I ≤ General.online I" in guarantees,
      "720/1000 in calibrated_general"),
     ("c_finite < 722635386 / 10^9" in ceiling, "finite ceiling"),
@@ -59,14 +65,30 @@ checks = [
      "adaptive certificate"),
     ("> 416 / 10^6 * prophet instance8" in conflict, "normalized adaptive gap"),
     ("> 829 / 10^6" in conflict, "absolute adaptive gap"),
-    ("`c_first` + 10⁻¹¹ ≤ C" in readme, "README margin"),
+    ("`c_first` + 10⁻¹¹ ≤ C" in adaptivity_guide, "Adaptivity guide margin"),
     ("| Uniform separation | c_first + 10⁻¹¹ ≤ C | "
      "[`c_first_add_mul_prophet_le_online`, `General.c_first_add_mul_prophet_le_online`, "
      "`c_first_add_le_c_finite`, `c_first_add_le_c_adaptive`]"
-     "(ProphetSeparation/WindowStrong/Result.lean)" in readme, "README uniform separation"),
-    (readme.startswith("# The prophet secretary constant exceeds every non-adaptive guarantee\n"),
+     "(../../ProphetSeparation/WindowStrong/Result.lean)" in adaptivity_guide, "Adaptivity guide uniform separation"),
+    (readme.startswith("# Prophet secretary, adaptivity and memory\n"),
      "README headline"),
+    ('rev = "v2.0.0"' in readme, "README dependency"),
+    (all(f"]({p})" in readme for p in guides), "README paper guides"),
+    ("`c_first_add_le_c_adaptive`" in readme, "README separation theorem"),
+    (all(f"`{name}`" in readme and f"`{name}`" in memory_guide for name in (
+        "Online.Direct.exists_controller_ge_of_directBits", "PolyMemory.rank_only_relative",
+        "Online.fixed_law_bits", "EPTAS.computed_eptas")), "README memory results"),
+    (all("comparison hypothesis" in text for text in (readme, memory_guide)),
+     "Comparison with the adaptive benchmark"),
+    (all("WidthBarrier.memory_deficit_running" in text for text in (readme, memory_guide)),
+     "Memory lower bound for the running benchmark"),
+    ("WidthBarrier.baseGame_nonempty" in memory_guide, "Base game existence"),
 ]
+for page in (Path("README.md"), *guides):
+    for href in re.findall(r"\]\(([^)\s]+)\)", page.read_text()):
+        path = href.partition("#")[0]
+        if path and not path.startswith(("https://", "http://")) and not (page.parent / path).exists():
+            sys.exit(f"{page}: broken local link {href}")
 failed = [label for ok, label in checks if not ok]
 if failed:
     sys.exit(f"Headline mismatch: {failed}")
@@ -83,6 +105,8 @@ for source in [Path("ProphetSeparation.lean"), *Path(".").glob("Verify*.lean"), 
 examples = re.findall(r"^```lean\n(.*?)^```$", readme, re.M | re.S)
 if len(examples) != 1 or "import ProphetSeparation\n" not in examples[0]:
     sys.exit("Expected one Lean example in the README")
+if not all(x in examples[0] for x in ("Online.fixed_law_bits", "#check EPTAS.computed_eptas")):
+    sys.exit("The README example must use the fixed-law bound and check the compiler theorem")
 Path(sys.argv[1]).write_text(examples[0])
 PY
 lake env lean -DautoImplicit=false -DwarningAsError=true "$readme"
@@ -403,11 +427,214 @@ Wait.fork WindowStrong.no_tight_finite Window.prophet_scale Window.online_scale
 """.split())
 
 adaptivity = Paper(
-    "adaptivity", Path("paper/prophet-secretary-adaptivity.tex"), required, supporting,
+    "adaptivity", Path("paper/adaptivity/prophet-secretary-adaptivity.tex"), required, supporting,
     phrases=(r"\newcommand{\Clowfrac}{720/1000}", r"\newcommand{\Cupper}{0.722635386}",
               r"\newcommand{\FirstUpper}{0.722260}", r"\newcommand{\Wall}{0.7223}",
               r"\newcommand{\Margin}{10^{-11}}"),
     counts=(27, 112),
 )
-check_papers([adaptivity], audited, memory_checks, [Path("paper")])
+memory = Paper(
+    "memory", Path("paper/memory/prophet-secretary-memory.tex"),
+    required={
+        "thm:poly": (
+            "Online.Direct.exists_controller_ge_of_directBits Online.Direct.directBits_le "
+            "PolyMemory.rank_only_relative PolyMemory.rank_only_relative_seeded"
+        ),
+        "thm:eptas": "EPTAS.computed_eptas",
+        "thm:flags": "Flags.D_zero Flags.c_adaptive_div_le_D Flags.c_adaptive_div_le_D_refined",
+        "thm:proxy": "Flags.exists_proxy_bounds Flags.proxy_sharp Flags.sharpBound_limit",
+        "thm:six": (
+            "Online.Six.online_eq Online.Six.bit_upper Online.Six.bit_attains Online.Six.three_attains "
+            "Online.Six.reward_add_gap_le_online"
+        ),
+        "thm:phi": "OneFlag.flag_optimal OneFlag.sup_lt_flag OneFlag.sup_ratio OneFlag.mixture",
+        "thm:uniform": (
+            "Online.exact_counts Online.exists_controller_ge_of_lawTypes Online.one_law_bits "
+            "Online.fixed_law_bits WidthBarrier.predictor Online.sure_strip Online.two_law_regret"
+        ),
+        "thm:index": (
+            "PolyMemory.augmented_index PolyMemory.rank_only_lower PolyMemory.rank_only_relative "
+            "PolyMemory.rank_only_lower_seeded PolyMemory.rank_only_relative_seeded"
+        ),
+        "thm:existence": "WidthBarrier.sliceLimit_nonempty WidthBarrier.baseGame_nonempty",
+        "thm:hard": (
+            "WidthBarrier.hard_family_running WidthBarrier.Obstruction.seeded "
+            "WidthBarrier.memory_deficit_running WidthBarrier.joint_obstruction_running "
+            "WidthBarrier.memory_deficit_of_comparison WidthBarrier.joint_obstruction_of_comparison "
+            "WidthBarrier.memoryBound_zero_one Flags.D_le_memoryBound WidthBarrier.memoryBound_le_c_adaptive "
+            "Flags.running_deficit c_adaptive_le_c_running Flags.adaptive_deficit"
+        ),
+        "thm:rates": (
+            "WidthBarrier.matching_rates_of_comparison WidthBarrier.upper_budgets "
+            "WidthBarrier.upper_rates WidthBarrier.hard_family_running"
+        ),
+        "lem:run-cap": "WidthBarrier.running_competitor WidthBarrier.capped_optimum",
+        "lem:run-stream": "WidthBarrier.stream_clock WidthBarrier.stream_bound",
+        "lem:run-opt": "WidthBarrier.optimum_exists",
+        "lem:run-variation": (
+            "WidthBarrier.lowerSlopes WidthBarrier.Variation.Move.online_lim "
+            "WidthBarrier.Variation.response_eq_score WidthBarrier.Variation.response_price"
+        ),
+        "lem:run-contact": "WidthBarrier.Variation.stationary",
+        "lem:run-bottom": "WidthBarrier.Optimum.crossings WidthBarrier.bottom_geometry",
+        "lem:run-rows": "WidthBarrier.RowGeometry.rows",
+        "lem:run-slices": "WidthBarrier.shrinking_slices",
+        "lem:sign": "SignCert.sign SignCert.depletion_neg",
+        "lem:one-bit": "WidthBarrier.one_bit",
+        "lem:transfer": "Flags.Board.comparison Flags.Board.schedule Flags.padding_bound Flags.transfer",
+        "lem:sampling": "Online.Market.compare Online.Market.error",
+        "lem:reserve": "Online.Market.deletion Online.Market.parameters Online.Market.payoff",
+        "lem:prediction": "WidthBarrier.predictor",
+        "lem:regret": "Online.sure_strip Online.two_law_regret",
+        "lem:horizon": "Online.Direct.Horizon.short",
+        "lem:exchange": "Online.Direct.Game.swaps",
+        "lem:crossing": (
+            "Online.Direct.covariance Online.Direct.phase_loss Online.Direct.Plan.action_total"
+        ),
+        "lem:ideal": "Online.Direct.Plan.ideal",
+        "lem:encoding": "Online.Direct.Plan.encoding Online.Direct.Plan.guarantee",
+        "lem:decode": "PolyMemory.Design.query_margin PolyMemory.Design.separated_query",
+        "lem:cut": "PolyMemory.tagged_cut",
+        "lem:advice": "PolyMemory.augmented_index PolyMemory.Design.finite_regret",
+        "lem:balance": "WidthBarrier.hazard_deriv WidthBarrier.post_reward WidthBarrier.pending_reward",
+        "lem:expansion": (
+            "WidthBarrier.unrounded_prophet_error WidthBarrier.slice_expansion "
+            "WidthBarrier.reference_depletion"
+        ),
+        "lem:switch": (
+            "WidthBarrier.performance_identity WidthBarrier.hybrid_path "
+            "WidthBarrier.ordinary_performance"
+        ),
+        "lem:center": (
+            "WidthBarrier.suffixMean_error WidthBarrier.centered_continuation WidthBarrier.count_moments"
+        ),
+        "lem:matching": "WidthBarrier.hidden_matching_average WidthBarrier.status_matching",
+        "lem:strip": (
+            "WidthBarrier.strip_integral WidthBarrier.strip_improvement WidthBarrier.rounded_instance "
+            "WidthBarrier.BaseGame.hard"
+        ),
+    },
+    support=set(),
+    phrases=(
+        r"Write $V(I)$ for the best online expected payment.", r"(1-\eps)V(I)$ on", "every finite-support input",
+        r"10^{30}\eps^{-1}(1+\ln(1/\eps))^6$ bits without free flags",
+        r"\newcommand{\Cr}{C_{\mathrm{run}}}", r"Assume $\Cr\le C$.",
+        "A base game G comprises all these data, including the negative\nslice.",
+        r"Only the transfer of the obstruction from $\Cr$ to $C$ uses (H).",
+        r"\gamma=1/(32000u)", r"2\gamma^2(1-\gamma)-\gamma^2/2\ge\gamma^2",
+        r"Theorem~\ref{thm:existence} supplies G unconditionally.",
+        r"B(0,1)=\cf=D_0", r"B(0,1)+10^{-11}\le C", "without using the running game.",
+        "Lean checks that the charged bill covers the itemized step counts and computes every arithmetic charge at actual operand widths.",
+    ),
+    conditions={
+        "thm:eptas": (
+            r"rational $0<\eps<1$", r"k_\eps=\lceil1/\eps\rceil", r"empty instance with $V=0$",
+            r"\mathrm{flagLimit}(k_\eps)=4(100k_\eps)^{5+4000k_\eps}",
+            r"(1-\eps)V\le\mathrm{lo}\le\E[\text{payment of }\pi]\le V\le\mathrm{hi}",
+            r"\mathrm{hi}-\mathrm{lo}\le\eps V", "charged word model of Appendix",
+            r"\mathrm{parameterCost}(k_\eps)(L_{\rm in}+1)^{84}",
+            r"10^6\bigl(5(400k_\eps+2^{\mathrm{flagLimit}(k_\eps)}+100)\bigr)^{84}",
+        ),
+        "thm:poly": (
+            r"0<\theta<1/6", r"\Omega_\theta(\eps^{-\theta})", r"\soft(\eps^{-1})",
+            "a deterministic rule with rank as its only clock", "visible arrival dates",
+            "independent randomization",
+        ),
+        "thm:flags": (r"D_0=\cf", r"1\le m_f<k", r"1+(1+1/m_f)/(8(k-m_f))", r"1+1/(4k)"),
+        "thm:proxy": (r"P/P'_K-1", r"\lim_{k\to\infty} kR_k=1/8"),
+        "thm:six": ("V=231/256", "3461/3840", "1/960"),
+        "thm:phi": ("p=1/65536", "b=p/2", r"\rho=29/262144", "32767", "strictly less than $0.889471V$"),
+        "thm:uniform": (
+            r"0<\eps<1", r"\eta=\eps/100", "Using rank as the only clock",
+            r"\left\lfloor4\eta^{-9}(\eta^{-12})^{\min(r,\lceil4/\eta\rceil)}\right\rfloor",
+            r"(1-\eps)V", r"(r-1)\lceil\log_2(n+1)\rceil", r"r\lceil\log_2(F+1)\rceil",
+            r"r\ge2", r"\Theta_r(\log_2 T)", r"including $\eps=0$", "For $r=1$ it is zero.",
+        ),
+        "thm:index": (r"\beta>6", r"n=2gL+a+1+z", r"V(I)-W\ge\delta", r"W\le(1-\delta)V(I)",
+                      r"\delta=c g^{-\beta}/L^2", "independent randomization and arrival dates"),
+        "thm:existence": (
+            "There is a base game G.", "positive drift, bounded atomless marks", r"$J_\nu<0$",
+        ),
+        "thm:hard": (
+            "\\status{Lean}\nThere are integers " r"$Q,m_0\ge4$", r"$N\ge Qm$", r"$k\le\alpha m$",
+            r"$1\le S\le m^\chi$", r"\Cr-c/m", r"B(k,S)\le \Cr-\frac{a_0}{1+k+S^{s_0}}",
+            r"$B(0,S)<\Cr$", r"$\Cr-B(k,1)\ge c_0/(1+k)$",
+            r"If (H) also holds, both obstructions transfer from $\Cr$ to $C$.",
+        ),
+        "thm:rates": (
+            r"d_0\ge3", r"T=\min(n,1/\eps)", r"T=n$ at $\eps=0", r"$(C-\eps)P$ unconditionally.",
+            r"arrival dates. For $(\Cr-\eps)P$ the necessary budgets are",
+            r"Under (H) the lower bounds hold for $(C-\eps)P$",
+            "Both constructions ignore\narrival dates.", r"\Omega(\log_2 T)", r"\Omega(T)",
+        ),
+        "lem:one-bit": ("except possibly one have the same law", "without free records"),
+        "lem:transfer": (r"u\ge1", r"W(S_0)\ge V_*(S_0)-\frac{u-1}{2M}", "For $u=0$"),
+        "lem:sampling": (r"\sum_{\ell=1}^H\sqrt{\eta^5\Delta_\ell/\ell}\le6\eta",),
+        "lem:reserve": (r"earns at least $1-100\eta$",),
+        "lem:prediction": (r"m\ge2", r"H=\lfloor\log_2 m\rfloor", r"H\mathcal A^2\le8m\ln w"),
+        "lem:regret": (
+            r"even $u\ge2$", r"Z\ge901u", "single input", "exactly two laws", r"0<V\le1",
+            r"900k\le u", r"\ln(S+1)\le\lfloor\log_2 u\rfloor/7200", r"(1/(32000u))^2",
+        ),
+        "lem:horizon": (r"U([n])\ge1-2\eta",),
+        "lem:exchange": (r"e>0", r"s\ge e", r"G_i(z_u)+G_j(z_u)", r"\le2\tau"),
+        "lem:crossing": (r"8\kappa\tau", r"\eta/2",),
+        "lem:ideal": (r"U([n])-2\varpi\xi-\eta/2",),
+        "lem:encoding": (r"\varpi\xi", r"1-4\eta"),
+        "lem:decode": ("different $N_i$", r"separated by at least $40\Delta$"),
+        "lem:cut": (
+            r"p_*=(1-\alpha)^{a/2}/((a+1)\binom{a}{a/2})", r"\alpha/12", r"A\ge\alpha g/24",
+        ),
+        "lem:advice": (
+            r"\gamma=\alpha/12", r"0<\zeta<1/4", r"H_2(\zeta)<\gamma/8",
+            r"S\le(L+1)^{\gamma\alpha g/192}", r"\frac{\zeta\alpha g}{48}", r"\frac{\Delta}{g(R+1)}",
+        ),
+        "lem:balance": (r"Given G", r"\E\pi-v_0=\E_s\int_{t_0}^1 Z_s^f(t)", r"-\Phi(v_s(t))"),
+        "lem:expansion": (r"Given G", r"|P-R|\le(d+|R-d|)/N", r"\le K_G(m^{-2}+N^{-1})"),
+        "lem:switch": (r"given G", r"\E Y_{\rm ctl}-\E\pi=\sum_j\E[I_j(u_j-u_j^0)(x_j-F_j)]"),
+        "lem:center": (
+            r"Given G", r"F_j-v_*=a_1(w-M_1h)+e", r"\E|e|=O(N^{-1/2}+m^{-1})",
+            r"\E|F_j-v_*|^4=O(m^{-2})",
+        ),
+        "lem:matching": (
+            r"Given G", r"\frac{\sqrt k}2", r"\frac{m}{2\sqrt{N-k-1}}",
+            r"\mathcal L=\sqrt{8m\ln(S+1)/\lfloor\log_2m\rfloor}",
+        ),
+        "lem:strip": (r"Given G", r"\rho>0", r"\frac{1+\sqrt k+\mathcal L}m", r"\frac1{m^2\rho^2}"),
+        "lem:run-cap": (
+            r"sufficiently large $M$", r"\lambda_*\le M", "below $0.723$", r"$V_{\rm run}=1$, $d>0$", r"$a<c\le1$",
+        ),
+        "lem:run-stream": (r"$d>0$", r"H_0=\Xc{}(1)", r"R_0=d+\int_0^\infty(1-e^{-p(z)})\,dz\le1.344H_0"),
+        "lem:run-opt": (
+            r"$\Cr$ is attained", r"$K=1$, $d>0$", r"0<\pi_0\le3.5", r"0<a_*\le0.724",
+            r"\Xc{}(a_*)=a=F(a_*)", r"F(a_*)\le0.724E(a_*)", r"0.038F(1)\le F(a_*)E(1)",
+        ),
+        "lem:run-variation": (
+            r"\sigma=dE(1)/2", r"\langle1\rangle", r"\int_0^{a_*} S_{\Yc{}}(h,1)\,dh",
+            r"$\mu=\delta_c$ for $c>a$ or $\mu=-\Lambda$", r"right derivative at zero is $\int L\,d\mu$",
+        ),
+        "lem:run-contact": (
+            "The intensity is atomless", r"\langle1\rangle=\rho", r"\int_0^{a_*}S_{\Yc{}}(h,1)\,dh=\rho E(1)",
+            r"c\in\operatorname{supp}\Lambda", r"c>a", r"L(c)=\rho H_a(c)", r"L'(c)=\rho e^{-p(c)}",
+        ),
+        "lem:run-bottom": (
+            r"\Yc{}(b_*)=v", r"0<b_*<1", r"0\le h<1", r"$\Xc{}(h)<v$ exactly when $h<d_*$",
+        ),
+        "lem:run-rows": (
+            r"S_*=S_{\Yc{}}(b_*,1)>0", r"\int_0^1 Wc_1=\int_0^1 Wc_2=0", r"=S_*\int_0^1 Wj",
+        ),
+        "lem:run-slices": (
+            r"probability slices $\nu_i$", r"each dominated by $\Lambda$", r"J_{\nu_i}\longrightarrow",
+            r"(v-v_s(t))_+\big(A_{\delta_v,s}(t)-1/2\big)",
+        ),
+        "lem:sign": (
+            r"0<\pi_0\le3.5", r"0<a_*\le0.724", r"0<b_*\le1", r"F(a_*)\le0.724E(a_*)", r"0.038F(1)\le F(a_*)E(1)",
+            r"\int_0^1 Wc_1=\int_0^1 Wc_2=0", r"\int_0^1 Wj<0",
+        ),
+    },
+    counts=(40, 103),
+)
+# The remaining checked proof steps are not paper citations.
+verifier_only = memory_checks - memory.inventory()
+check_papers([adaptivity, memory], audited, verifier_only, [Path("paper"), Path("paper2")])
 PY

@@ -1,0 +1,237 @@
+\section{Compiling a policy and bounding its expected payment}\label{app:eptas}
+The proof of Theorem~\ref{thm:eptas} uses the sampling argument of
+Theorem~\ref{thm:uniform}. The algorithm must choose the flags before
+building the table. How can it find a useful price without knowing $V$?
+A high price keeps the set of large gains small. A slightly lower price
+must be easy to realize in a short reserve of final arrivals. Scanning
+downward until the expected number of qualifying offers jumps gives
+both properties, with zero as a safe last price.
+
+\subsection{A computable scale and a short reserve}
+Write $P=P(I)$, with empty maximum zero. Sort all listed marks, including
+repetitions, and prepend zero to obtain $x_0,\ldots,x_a$. Independence gives
+\[
+ P=\sum_{i=0}^{a-1}(x_{i+1}-x_i)
+ \left(1-\prod_{j=1}^n\Prb(X_j\le x_i)\right).
+\]
+If $P=0$ (including $n=0$), reject throughout and return $[0,0]$.
+Otherwise $P/2\le V\le P$
+by the gain bound in Section~\ref{sec:few-laws}. We keep the
+original units. Write $y(x)=\sum_i\Prb(X_i>x)$,
+$G_i(x)=\E(X_i-x)_+$ and set
+\[
+ \eta=\eps/100,\qquad J=\lceil4/\eta\rceil,\qquad
+ B=\eta^{-10},\qquad q_j=(J-j)\eta P,\qquad A_j=B^j .
+\]
+Choose the first $0\le j\le J$ with
+\[
+ y(q_j)\le A_j\qquad\text{and}\qquad
+ \bigl(q_j=0\quad\text{or}\quad y(q_j-\eta P)>B A_j\bigr).
+\]
+Indeed $q_0\ge4P$, so $y(q_0)/(1+y(q_0))\le\Prb(\max X_i>q_0)\le1/4$.
+Each failed jump gives the first inequality at the next price.
+
+Put $q=q_j$, $A=A_j$ and designate
+$K=\{i:G_i(q)>\eta^5 P\}$. Write $s=|K|$ and call the other $H=n-s$
+labels light. Integrating the same tail inequality above $q$ gives
+$\sum_iG_i(q)\le(1+A)P$. Hence
+\[
+ s\le4A/\eta^5\le4(100k_\eps)^{5+4000k_\eps}=\mathrm{flagLimit}(k_\eps),
+ \qquad k_\eps=\lceil1/\eps\rceil,
+\]
+since $J\le400k_\eps$. The grid works for every number of distinct laws.
+
+At $q=0$ put $b_{\rm res}=t=0$. Otherwise reserve the last $b_{\rm res}$ slots and set
+their acceptance price $t$ by
+\[
+ b_{\rm res}=\lceil\eta^7 n/A\rceil,\qquad
+ t=\min\bigl(\{q\}\cup\{x_i:x_i>q-\eta P\}\bigr).
+\]
+For $q>0$, set $Y=y(q-\eta P)$. The jump test gives $Y>A/\eta^{10}$.
+On listed marks $x\ge t$ agrees with $x>q-\eta P$. Since $n\ge Y$,
+$s/n\le4\eta^5$, $H\ge n/2$ and $b_{\rm res}\le2\eta^7 n/A$.
+Consequently $b_{\rm res}\le\eta H/100$ and $sb_{\rm res}/n\le8\eta^2\le\eta$.
+Thus $H=0$ requires $q=0$. At $q=0$ both bounds on $b_{\rm res}$ hold trivially.
+In either case the event $E$ that the reserve contains only light labels has
+probability $\lambda\ge1-sb_{\rm res}/n\ge1-\eta$ by a union bound.
+
+\subsection{The table and the policy it describes}
+Let $Q$ be the uniform mixture of the light laws, using a zero offer
+if there are none. For a law $D$ write $\mathcal M_D(z)=\E_D\max(X,z)$,
+with $\mathcal M_i$ denoting the operator for label $i$. For $S\subseteq K$
+and $0\le\ell\le n$ use $W(\varnothing,0)=q$ and, at positive depth,
+\[
+ (|S|+\ell)W(S,\ell)=\sum_{i\in S}\mathcal M_i(W(S\setminus\{i\},\ell))
+                   +\ell\mathcal M_Q(W(S,\ell-1)).
+\]
+Omit the last term at $\ell=0$. This is the value with $S$ outstanding,
+$\ell$ independent mixture draws and a fictitious fallback $q$.
+Write $w=W(K,H)$.
+
+After $o$ previous arrivals, take the current offer $x$ from label $i$
+if $n-o\le b_{\rm res}$ and $x\ge t$. In the prefix $n-o>b_{\rm res}$, use instead
+\[
+ S=(K\setminus\{\text{designated labels already seen}\})\setminus\{i\},
+ \qquad \ell=\max(0,n-o-1-b_{\rm res}-|S|),\qquad x>W(S,\ell).
+\]
+On rejection mark $i$ seen if designated. This rule never tests $E$.
+The truncated count and the full table specify it even on paths where
+a designated label will appear in the reserve.
+
+\paragraph{Which law does the prefix follow?}
+Generate the order by choosing the $s$ designated positions uniformly
+and filling the two kinds of positions by independent uniform permutations.
+Conditioning on $E$ restricts the designated positions to the first $n-b_{\rm res}$
+slots and leaves both permutations untouched. Thus the prefix interleaves
+all designated labels with the first $H-b_{\rm res}$ elements of a uniform light
+permutation. In particular, with $d$ designated and $u$ light labels
+unseen and $\ell_*=d+u-b_{\rm res}>0$, each designated label is next with probability
+$1/\ell_*$. A light slot has probability $(u-b_{\rm res})/\ell_*$, and its identity is
+uniform among all $u$ unseen light labels. Revealing the reserve's
+identities in advance would change this law.
+
+\paragraph{The cost of replacing the light labels.}
+For $H>0$ put $v_i=W(\varnothing,i)$ and $\Delta_i=v_i-v_{i-1}$.
+Then $0\le\Delta_i\le4AP/H$. Also $w\le q+2P$ and
+$\sum_{i=1}^H\Delta_i\le2P$. Indeed, in either mixture game the payoff
+is bounded by $q+V$ plus the sum of all excesses over $V$. Their total
+mean is at most $\sum_iG_i(V)\le V$. To see the last inequality, use
+the exact Bellman recursion. Every continuation is at most $V$ by
+monotonicity under adding offers, so expanding the recursion along a
+uniform order adds at least $G_i(V)$ at the step for label $i$.
+
+With $\ell$ active light slots left, the continuation in the table is
+at least $v_{\ell-1}$. As in Theorem~\ref{thm:uniform}, take absolute
+errors and drop survival before averaging over the light permutation.
+The remaining pool is then a uniform subset of size at least $\ell$.
+The gain cap $\eta^5P$ bounds the total sampling error by
+\[
+ \sum_{\ell=1}^H\sqrt{\eta^5 P\Delta_\ell/\ell}
+ \le P\left(2\eta^{5/2}+
+ \sqrt{2\eta^5(1+\ln(4A))}\right)\le\eta P .
+\]
+Split at $H/(4A)$ and use $1+\ln(4A)\le 13/\eta^2$ from $j\le J$.
+At $H=0$ the error vanishes. With the full horizon and fallback this
+bounds $V$ above by $w+\eta P$. On $E$ it bounds the expected prefix
+payment, including the fallback, below by $W(K,H-b_{\rm res})-\eta P$.
+Deleting $b_{\rm res}$ mixture draws as in Section~\ref{sec:online} leaves at
+least $(1-\eta/100)w$.
+
+\paragraph{Paying for the fallback.}
+At positive $q$ the unconditional probability of missing $t$ in the
+reserve is at most $(1-Y/n)^{b_{\rm res}}\le1/(1+b_{\rm res}Y/n)\le\eta$. Indeed $b_{\rm res}Y/n>\eta^{-3}$ and the
+reserve is a uniform $b_{\rm res}$-subset of all labels, so the mean product of
+failure probabilities is bounded by the corresponding power of their
+mean by the elementary symmetric mean inequality. The cost of replacing
+$q$ is bounded on $E$ by $q-t+t\ind_{\{\text{miss}\}}$, even after
+an earlier sale. Its unconditional mean is at most $6\eta P$ since
+$t\le q\le(4+\eta)P$. At $q=0$ the cost vanishes. We use only
+nonnegativity of the actual payment off $E$. Thus
+\[
+ \E[\text{payment}]\ge
+ \lambda\bigl((1-\eta/100)w-\eta P\bigr)-6\eta P
+ \ge w-14\eta P ,
+\]
+using $w\le6.01P$. Return
+$[\max(0,w-14\eta P),\,w+\eta P]$. The policy's expected payment lies between
+the lower endpoint and $V$ by the preceding estimate and admissibility.
+The interval has width at~most~$15\eta P\le\eps V$.
+
+\subsection{What the compiler charges}\label{app:cost}
+The input is a valid structured list. Its framing is charged.
+The list gives $\eps$ as a pair of integers $(p_0,d_0)$ with $0<p_0<d_0$,
+followed by $n$ rows of mark and probability pairs. Each fraction
+uses unsigned integers with positive denominator. Each row has total
+probability one. Repeated marks, zero masses and unreduced fractions
+are allowed. The length $L_{\rm in}$ includes the accuracy and all rows.
+An integer of binary length $a$ uses $2a+1$ framed bits, with $a=0$
+for zero. Lists add one bit per entry and one terminator. The same
+framing applies to the output, which contains a rejection bit, the
+flag list, $b_{\rm res},t$, both endpoints and the table of triples
+$(S,\ell,W(S,\ell))$. Validity requires positive denominators,
+distinct flagged labels in range and keys listing distinct flagged
+labels. On the active branch every subset and count through $n$ is
+covered.
+
+The charged word model counts one visit per input bit read and per
+output bit serialized. Arithmetic is charged per instrumented operation at actual operand widths.
+The structural counts are itemized by hand from the loops.
+The kernel does not derive them automatically.
+A register read, arithmetic operation or comparison costs $(1+a)^2$
+for the largest binary length $a$ among its inputs and result.
+The traversal audit covers row and atom scans, subset generation,
+membership tests, sequential lookups, loop control and writes.
+A block of $v$ visits at padded width $p$ costs $vp^2$.
+The kernel checks that each block pays its stated counts.
+The documentation in
+\href{https://github.com/abenenson/prophet-secretary/tree/v2.0.0/ProphetSeparation/EPTAS}{\texttt{ProphetSeparation/EPTAS}}
+itemizes the visits for preparation, Bellman layers and final assembly.
+The accounting itself is excluded. The bound concerns preprocessing. It gives neither a
+Turing-machine simulation nor a cost bound for later online decisions.
+
+\paragraph{Why the exponent is independent of accuracy.}
+The compiler enumerates subsets of the $s$ designated labels alone.
+There are $2^s(n+1)$ cells, including unused counts. At depth
+$j=|S|+\ell\le2n$ a common denominator is $j!\,D^{j+1}$, where
+$D$ is the product of the listed mark and probability denominators,
+the denominator of $q$ and $\max(1,H)$. At depth zero this clears $q$.
+At the next depth the child denominator already clears each mark.
+Taking expectations uses one more factor $D$, and averaging over the
+$j$ slots uses $j$. Thus integer computations suffice without fraction
+reduction. Values are bounded by the largest mark or $q$, whichever is
+larger. Even the unreduced denominators have polynomial bit length in
+$L_{\rm in}+J+1$.
+
+Write $L_{\rm in}$ for the framed length and $d_{\rm in}$ for
+the product of the listed denominators. With $|x|_2$ denoting binary
+length and $q=q_{\rm num}/q_{\rm den}$ as stored, put
+\[
+ B_0=L_{\rm in}+J+100,\quad
+ W_0=L_{\rm in}+|d_{\rm in}|_2+|q_{\rm num}|_2+|q_{\rm den}|_2+100,\quad
+ A_0=W_0+2^s,\quad u=5(B_0+2^s).
+\]
+The scan clears input denominators with one product. Each price
+uses an integer grid index, the accuracy and the scale. The product
+length is at most $L_{\rm in}$ and each stored price field has
+length at most $B_0^2$, so $A_0\le u^2$. The executable completes
+preparation before the zero test, even when it will emit the reject
+policy. Use $s=0$ on this branch and omit the Bellman passes.
+
+For the layer traversal let $t_0$ be one plus the number of prior
+rows and $f_0$ one plus the framed flag-list length. Both are at most
+$A_0^3$. The traversal allowance includes a scan of all prior rows
+for each child lookup and a scan of the flags when forming a key.
+\begin{center}
+\captionof*{table}{Preprocessing charges. Width includes the extra bit for the charge.
+Arithmetic uses actual widths up to the displayed caps.}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Block & Visit allowance & Width bound & Charge bound\\
+\midrule
+Preparation, $J+1$ prices & $B_0^6$ & $B_0^4$ & $B_0^{30}$\\
+One layer, arithmetic & $2^s W_0^4$ & $W_0^4$ & $A_0^{13}$\\
+One layer, traversal & $(2^s+1)t_0f_0 W_0^8$ & $W_0^4$ & $(2^s+1)A_0^{22}$\\
+Root search & $(3u^{14})^4$ & $3u^{14}$ & $729u^{84}$\\
+Endpoint arithmetic & $32$ & $5u^{14}$ & $800u^{28}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $2n+1$ layers have at most $A_0^3$ cells altogether. Each
+framed cell takes at most $1+160W_0^2$ bits by the denominator bound,
+so the table takes at most $A_0^7\le u^{14}$ bits. Summing the layer
+charges and recording the table costs at most $A_0^{40}\le u^{80}$.
+For the root lookup, the table length plus $n+10$ is at most
+$3u^{14}$. The fourth power of this padded length covers a full scan
+with pairwise key comparisons. Squaring the width for each visit
+explains the exponent $14(4+2)=84$.
+
+The reserve count takes at most $u^{30}$ bits. Including the endpoints,
+flags, suffix price, table and framing gives fewer than $200u^{30}$
+output bits. Even charging serialization and counting these bits again,
+assembly costs at most $10^5u^{84}$. Including the input read, preparation,
+zero test and table gives $10^6u^{84}$. Since $J\le400k_\eps$ and
+$s\le\mathrm{flagLimit}(k_\eps)$, factoring out $(L_{\rm in}+1)^{84}$
+gives Theorem~\ref{thm:eptas}. The exponent is a loose upper bound.

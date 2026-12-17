@@ -1,0 +1,245 @@
+\section{Encoding counts in optimal decisions}\label{app:index}
+We prove Theorem~\ref{thm:index}. Fix $\beta>6$ and take $g$
+sufficiently large. The construction works for every $L\ge1$ and
+includes $z\ge0$ extra zero labels throughout the permutation argument.
+The choices below are in dependency order. In particular the advice
+budget is uniform in $L$.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Parameters & Choice and role\\
+\midrule
+$\sigma,\alpha$ & $\sigma=(\beta-6)/2$, $0<\alpha\le1/8$, $1-\alpha\ge2^{-\sigma/2}$ (tagging)\\
+$\gamma,\zeta$ & $\gamma=\alpha/12$, $0<\zeta<1/4$, $H_2(\zeta)<\gamma/8$ (entropy)\\
+$g,L$ & Large group count, arbitrary positive number of pairs per group\\
+$a,M_a$ & Even anchor count and its $2^a$ possible bit strings\\
+$Q,\lambda,\Delta,R$ & Price denominator, data mass, probe spacing and number of steps\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Prices and queries.}
+Take the least positive even $a$ with $\binom{a}{a/2}\ge g$,
+put $M_a=2^a$ and take the first $g$ increasing $a$-bit integers
+$w_i$ of weight $a/2$. By minimality,
+$2^{a-2}\le(a-1)\binom{a-2}{a/2-1}<(a-1)g$, so $a=O(\ln g)$.
+For $0\le j<a$ an anchor offers one with
+failure probability $u^{2M_a+2^j}$, $u=1-1/(100aM_a)$. Failures pay
+zero. Query $i$ leaves the anchors indicated by $w_i$ after a probe.
+The chance of a unit from them is $x_i=1-u^{aM_a+w_i}$. Set
+\[
+ Q=10^6 aM_a,\quad v_i=(\lfloor Qx_i\rfloor+1000)/Q,\quad
+ \lambda=(10^5aM_a gL)^{-1},\quad \Delta=\lambda/(10^5a^2M_a),\quad
+ R=10^5a^2M_a gL .
+\]
+Each group $i$ has $L$ pairs consisting of a zero and a data label
+paying $v_i$ with probability $\lambda$, zero otherwise. One probe
+is uniform on the $g(R+1)$ entries $x_i+s\Delta$ for $0\le s\le R$.
+The $g$ data laws, $a$ anchors, probe and common zero law give at
+most $g+a+2$ laws. All masses and prices are rational. Prices lie
+in $[0,1]$ and $0<V(I)\le1$.
+Successive anchor probabilities differ by at least $5000/Q$ since
+$u^{2aM_a}\ge0.98$. Removing any anchor drops even the highest query
+below $x_1-5000/Q$. The total possible contribution in expectation
+from data is at most $gL\lambda=R\Delta=10/Q$.
+
+\paragraph{Decoding.}
+Let $N_j$ be the remaining data counts, $d=\sum N_j$ and
+$U=Q\sum N_j v_j$. The continuation $V_i$ lies in
+$[x_i,x_i+10/Q]$. Until an anchor arrives take data successes
+precisely in groups $j\ge i$. After an anchor failure take any
+success. These decisions follow from the preceding price gaps.
+
+\begin{lemma}[Decoding one count]\label{lem:decode}\status{Lean}
+Fix the suffix size, query $i$, advice $d,U$ and all counts above
+$i$. Any two feasible completions with different $N_i$ have
+continuations separated by at least $40\Delta$, the larger count giving
+the larger value.
+\end{lemma}
+\begin{proof}
+Consider a rule accepting successes from a specified list before
+the first anchor and all successes after it. Its value depends on
+the data only through the listed prices, $d$ and $U$. Unlisted
+labels have equal selection probabilities by exchangeability of
+success indicators. Start with the larger completion and list just
+the smaller number of copies of group $i$, plus all higher groups.
+The listed prices fix the law of play up to the first anchor.
+Thereafter the unlisted successes enter symmetrically, and their
+total price is determined by subtracting the listed sum from $U/Q$.
+This realizes the smaller completion's value. Listing one more copy
+changes play only at its success before any anchor while still
+active. There the improvement is at least $989/Q$ in expectation
+since waiting is worth at most $x_i+d\lambda$. The event has
+probability at least $\lambda(1-d\lambda)/(a/2+1)$ by requiring
+no other data success. This last restriction only bounds the probability
+of reaching the decision. Conditional on the past at the decision,
+future successes are still independent. Since $d\lambda\le10/Q$ and
+$Q=10^6aM_a$, the improvement divided by $\Delta$ is at least
+$98.9(1-d\lambda)a/(a/2+1)>40$.
+\end{proof}
+Enumerate
+feasible completions and use the nearest value. Error at most $3\Delta$
+therefore recovers the correct count.
+
+\paragraph{A cut hidden in a uniform permutation.}
+Fix the ordered dates and seed. Reject zeros. Set the marks before
+the probe to zero for the simulation. For each order these failures
+have probability at least $u^{3aM_a}(1-gL\lambda)\ge1/2$.
+The expected sum of the reached Bellman losses is exactly regret,
+by subtracting the chosen action with optimal continuation from
+the maximum and telescoping. Hence we can charge just the probe
+error on the simulated prefixes, weighted by $1/2$.
+
+Call a pair useful if one member lies in the initial
+tagged block and one follows the probe. A group with at least
+$\alpha L/6$ useful pairs is active.
+
+\begin{lemma}[Common cut]\label{lem:cut}\status{Lean}
+There is a coupling in which each query occurs with probability
+$p_*=(1-\alpha)^{a/2}/((a+1)\binom{a}{a/2})$.
+Conditional on a query, with probability at least $\alpha/12$
+there are $A\ge\alpha g/24$ active groups. Their useful pair
+orientations can be chosen by independent fair coins, with one
+common cut state for all hypothetical queries at each coin outcome.
+\end{lemma}
+\begin{proof}
+Draw the probe rank uniformly and the preceding set uniformly
+among sets of the required size. Tag its members independently
+with probability $\alpha$. Conditional on the probe rank, preceding
+set and tag count, the tagged subset is uniform of that size.
+Concatenating a random order of this subset with an independent
+random order of its complement in the preceding set gives a uniform
+\emph{prefix}. With $d'$ preceding labels and $t'$ tags, each prefix
+has probability $1/(\binom{d'}{t'}t'!(d'-t')!)=1/d'!$.
+Shuffle the suffix independently. Averaging over the
+count, preceding set and rank restores the uniform permutation.
+The cut is just after the tagged block.
+
+Compute the query probabilities before conditioning on the count.
+In the relative order of the probe and the $a$ anchors, the probe
+has rank $a/2+1$ with probability $1/(a+1)$. Given that rank,
+the suffix anchors are a uniform half-set. For query $i$ they must
+be those prescribed by $w_i$, and all preceding anchors must be
+untagged. The disjoint query events thus each have probability
+\[
+ p_*=\frac{(1-\alpha)^{a/2}}{(a+1)\binom{a}{a/2}}
+ \ge \frac{M_a^{-1-\sigma}}{a+1}.
+\]
+For the specified anchor split, the probability
+$(1-\alpha)^{a/2}$ of leaving all preceding anchors untagged is
+constant, independently of where the data labels fall. Thus for
+any data pair the conditional straddling probability is
+$2(a/2+1)^2/((a+2)(a+3))\ge1/3$ by inserting both members among the anchors and probe. Usefulness thus has probability
+at least $\alpha/3$. Twice use
+$\E Y\ge2c\Rightarrow\Prb(Y\ge c)\ge c$ for $0\le Y\le1$,
+first within a group and then over groups. With probability at least
+$\alpha/12$ there are $A\ge\alpha g/24$ active groups each with
+$\ell_i\ge\alpha L/6$ useful pairs.
+
+Given the union of queries, expose positions, tags, pair identities
+and all names except anchor assignments and orientations of useful
+active pairs. Each query has $(a/2)!^2$ anchor completions and each
+hidden orientation has the same weight independently. Use the same
+two permutations of sorted anchor lists for all hypothetical queries.
+No anchor is tagged. Let $e_{ij}$ indicate that the data member
+of useful pair $j$ in active group $i$ follows the probe. If $N_i^0$
+counts the other pending data in that group, then
+\[
+ N_i(e)=N_i^0+\sum_{j=1}^{\ell_i}e_{ij},\qquad
+ Y(e)=\text{state after the tagged block on zeros with orientations }e .
+\]
+The inactive counts are fixed. Neither $N(e)$ nor $Y(e)$ depends
+on the query. Between cut and probe no hidden pair member occurs.
+Thus for query $i$ one can resume from $Y(e)$, replay the intervening
+zeros with the prescribed anchor assignment, and compute the action
+$A_{is}(Y(e))$ at every probe price $x_i+s\Delta$.
+\end{proof}
+
+For a message $y$ estimate the continuation by
+\[
+ \widehat V_i(y)=\max\bigl(\{x_i\}\cup
+ \{x_i+s\Delta:0\le s\le R,\ A_{is}(y)=\text{reject}\}\bigr).
+\]
+If the estimate exceeds $V_i+3\Delta$, rejecting that price loses
+more than $3\Delta$. If it is below $V_i-3\Delta$, the next point
+exists since $V_i\le x_i+R\Delta$. Accepting there loses more than
+$2\Delta$. Thus even nonmonotone tests cost at least
+$\Delta/[g(R+1)]$ in expectation over the probe price for a bad row.
+
+\begin{lemma}[Cost of the advice]\label{lem:advice}\status{Lean}
+For $\gamma=\alpha/12$ take $0<\zeta<1/4$ with binary entropy
+$H_2(\zeta)<\gamma/8$. If $S\le(L+1)^{\gamma\alpha g/192}$, the
+regret on this input is at least
+\[
+ \frac{\alpha}{12}\cdot\frac12\cdot\frac{\zeta\alpha g}{48}
+ \cdot p_*\cdot\frac{\Delta}{g(R+1)} .
+\]
+\end{lemma}
+\begin{proof}
+On the event in Lemma~\ref{lem:cut}, a count error when decoding
+with true advice and higher counts requires a bad row by
+Lemma~\ref{lem:decode}.
+The hidden counts are independent translates of
+$\mathrm{Bin}(\ell_i,1/2)$. Their largest atoms are bounded by
+$(\ell_i+1)^{-1/2}\le(L+1)^{-\gamma}$, $\gamma=\alpha/12$,
+by the central binomial bound and concavity of the logarithm.
+Fix a candidate message and two integers $d,U$ without conditioning
+on their correctness. Reveal counts in descending order. Each guess
+uses only higher counts and hence succeeds with conditional probability
+at most $(L+1)^{-\gamma}$ (use any default on infeasible data).
+For a fixed mistake set $D$ we require success at all $A-|D|$
+other steps. There are at most $(gL+1)(QgL+1)$ advice pairs since
+$0\le d\le gL$ and $0\le U\le QgL$. The logarithm of this product
+to base $L+1$ is at most $2+\log_2(Qg^2)=O(\log g)$, hence at most
+$\gamma\alpha g/192$ for large $g$, uniformly in $L$. Including the
+message gives at most $(L+1)^{\gamma A/4}$ choices since $A\ge\alpha g/24$.
+Taking the union before selecting the actual message and advice gives
+\[
+\begin{aligned}
+ &\Prb\{\exists\,y,d,U:\ \text{at most }\zeta A\text{ errors}\}\\
+ &\quad\le S(gL+1)(QgL+1)
+       \sum_{|D|\le\zeta A}(L+1)^{-\gamma(A-|D|)}\\
+ &\quad\le (L+1)^{\gamma A/4}2^{AH_2(\zeta)}
+        (L+1)^{-3\gamma A/4}\le(L+1)^{-3\gamma A/8}<1/2 .
+\end{aligned}
+\]
+Thus the actual decoder misses at least $\zeta A/2$ counts in
+expectation. Each miss forces a bad row. Conditional on the union
+of queries the query is uniform even given the orientations, so
+the chance of testing a bad row is at least $\zeta A/(2g)$ on
+average here. Multiply by $gp_*$ for that union, $\alpha/12$ for
+the active-group event, $1/2$ for reaching the probe on failures,
+and $\Delta/[g(R+1)]$ for the loss. This gives the claimed bound.
+\end{proof}
+
+\paragraph{Why the exponent is six.}
+The $g$ potential mistakes cancel the $1/g$ for selecting a row.
+Up to constants and powers of $a$, the remaining bound is
+$g^{-2}L^{-2}M_a^{-4-\sigma}$. The mesh $\Delta$ contributes
+$g^{-1}L^{-1}M_a^{-2}$, selecting one price among $R+1$ contributes
+$g^{-1}L^{-1}M_a^{-1}$, and the anchor pattern costs another
+$M_a^{-1-\sigma}$ in the estimate of $p_*$. Since $g\le M_a=O(g\ln g)$,
+the result is at least $c g^{-\beta}L^{-2}$ after absorbing logarithms
+into $g^\sigma$. It is also a relative loss since $V(I)\le1$.
+The exponent $1/6$ thus reflects the price and probability scales
+of this construction. The message bound alone does not impose it.
+
+\paragraph{From the construction to the rate.}
+Take $6<\beta<1/\theta$. Write $m_\theta=\min(r,\lfloor \eps^{-\theta}\rfloor)$
+as in Table~\ref{tab:summary}. For large $m_\theta$
+choose the construction parameters
+\[
+ g=\lfloor m_\theta/8\rfloor,\qquad
+ L=\lfloor\min(n/(4g),\eps^{-(1-\beta\theta)/4})\rfloor .
+\]
+Then $g+a+2\le r$ and $z=n-2gL-a-1\ge0$. The loss is at least
+$c\,\eps^{(1+\beta\theta)/2}>\eps$ for sufficiently small $\eps$.
+The logarithm of $L+1$ is at least a constant times
+$\log(1+\min(n/m_\theta,1/\eps))$. For bounded $m_\theta$ use the two-law bound
+when $T$ is large. For the finitely many smaller $n\ge3$ use two
+independent offers uniform on $\{0,1,6\}$ and $n-2$ zeros.
+A memoryless rule seeing a specified one of those names at rank two
+with price one cannot tell whether the other already failed or
+a zero label arrived. The optimal decisions differ, giving positive
+regret uniformly over the finite exceptions.

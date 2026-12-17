@@ -1,11 +1,10 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying paper when using this formalization."
-title: "The prophet secretary constant exceeds every non-adaptive guarantee (Lean formalization)"
+title: "Prophet secretary: adaptivity and memory (Lean formalization)"
 type: software
-version: "1.0.0"
+version: "2.0.0"
 date-released: 2026-12-17
 repository-code: "https://github.com/abenenson/prophet-secretary"
-doi: "10.5281/zenodo.25337453"
 authors:
   - family-names: Benenson
     given-names: Adam
@@ -15,14 +14,31 @@ keywords:
   - optimal stopping
   - adaptivity
   - first-eligible rules
+  - memory
   - Lean 4
   - formal verification
 preferred-citation:
   type: unpublished
-  title: "The prophet secretary constant exceeds every non-adaptive guarantee"
+  title: "How much memory does prophet secretary need?"
   authors:
     - family-names: Benenson
       given-names: Adam
   year: 2026
-  doi: "10.5281/zenodo.25337542"
-  url: "https://github.com/abenenson/prophet-secretary/releases/tag/v1.0.0"
+references:
+  - type: software
+    title: "The prophet secretary constant exceeds every non-adaptive guarantee (Lean formalization)"
+    version: "1.0.0"
+    authors:
+      - family-names: Benenson
+        given-names: Adam
+    year: 2026
+    doi: "10.5281/zenodo.25337453"
+    url: "https://github.com/abenenson/prophet-secretary/releases/tag/v1.0.0"
+  - type: unpublished
+    title: "The prophet secretary constant exceeds every non-adaptive guarantee"
+    authors:
+      - family-names: Benenson
+        given-names: Adam
+    year: 2026
+    doi: "10.5281/zenodo.25337542"
+    url: "https://github.com/abenenson/prophet-secretary/releases/download/v1.0.0/prophet-secretary-adaptivity.pdf"

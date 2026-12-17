@@ -1,0 +1,142 @@
+\clearpage
+\pdfbookmark[0]{Methods and verification}{methods-verification}
+\section*{Methods and verification}
+AI systems assisted with search, checking arguments and the Lean
+formalization. The author directed the work and made the decisions.
+For the formalized results, trust reduces to the formal definitions
+and the Lean kernel.
+
+{\small
+The text derives the rates marked \emph{Lean (finite bounds)} and the limit
+in Theorem~\ref{thm:proxy}.
+Lean checks that the charged bill covers the itemized step counts and computes every arithmetic charge at actual operand widths.
+Traversal counts are itemized by hand in
+\href{https://github.com/abenenson/prophet-secretary/tree/v2.0.0/ProphetSeparation/EPTAS}{\texttt{ProphetSeparation/EPTAS}}
+(Appendix~\ref{app:cost}).
+Theorem~\ref{thm:existence} supplies G unconditionally.
+Only the transfer of the obstruction from $\Cr$ to $C$ uses (H).\par}
+\begin{table}[H]
+\centering
+\caption{Lean~4 results and their declarations relative to
+\href{https://github.com/abenenson/prophet-secretary}{\texttt{ProphetSeparation}}.}\label{tab:lean}
+\fontsize{7.5}{8.05}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.735\linewidth}@{}}
+\toprule
+Flags and $D_k$ & \texttt{Flags.Rule}, \texttt{Flags.value}, \texttt{Flags.D}\\
+States and $B(k,S)$ & \texttt{WidthBarrier.Controller}, \texttt{WidthBarrier.memoryBound}\\
+$\bits_{n,r}(\eps)$ & \texttt{Online.sufficient}, \texttt{Online.sufficientDateFree}\\
+$\Cr$ and G & \texttt{RunningGame.online}, \texttt{c\_running}, \texttt{WidthBarrier.BaseGame}\\
+\midrule
+Result & Declarations and scope\\
+\midrule
+Theorem~\ref{thm:poly}, writable bits &
+\lean{Online.Direct.exists\_controller\_ge\_of\_directBits},
+\lean{Online.Direct.directBits\_le}, \lean{PolyMemory.rank\_only\_relative},
+\lean{PolyMemory.rank\_only\_relative\_seeded} ($L=1$)\\
+Theorem~\ref{thm:flags}, flags &
+\lean{Flags.D\_zero}, \lean{Flags.c\_adaptive\_div\_le\_D}, \lean{Flags.c\_adaptive\_div\_le\_D\_refined}\\
+Theorem~\ref{thm:proxy}, proxy loss &
+\lean{Flags.exists\_proxy\_bounds}, \lean{Flags.proxy\_sharp}, \lean{Flags.sharpBound\_limit}\\
+Theorem~\ref{thm:six}, six offers &
+\lean{Online.Six.online\_eq}, \lean{Online.Six.bit\_upper},
+\lean{Online.Six.bit\_attains}, \lean{Online.Six.three\_attains},
+\lean{Online.Six.reward\_add\_gap\_le\_online}\\
+Theorem~\ref{thm:phi}, one flag &
+\lean{OneFlag.flag\_optimal}, \lean{OneFlag.sup\_lt\_flag},
+\lean{OneFlag.sup\_ratio}, \lean{OneFlag.mixture}\\
+Theorem~\ref{thm:uniform}, uniform budgets &
+\lean{Online.exact\_counts}, \lean{Online.exists\_controller\_ge\_of\_lawTypes},
+\lean{Online.one\_law\_bits}, \lean{Online.fixed\_law\_bits},
+\lean{WidthBarrier.predictor}, \lean{Online.sure\_strip},
+\lean{Online.two\_law\_regret}\\
+Theorem~\ref{thm:index}, growing laws &
+\lean{PolyMemory.augmented\_index},
+\lean{PolyMemory.rank\_only\_lower},
+\lean{PolyMemory.rank\_only\_relative},
+\lean{PolyMemory.rank\_only\_lower\_seeded},
+\lean{PolyMemory.rank\_only\_relative\_seeded}\\
+Theorem~\ref{thm:eptas}, compiler &
+\lean{EPTAS.computed\_eptas} (traversals counted by hand, Appendix~\ref{app:cost})\\
+Theorem~\ref{thm:existence}, extremal game &
+\lean{WidthBarrier.sliceLimit\_nonempty}, \lean{WidthBarrier.baseGame\_nonempty}\\
+Theorem~\ref{thm:hard}, competitive gap &
+\lean{WidthBarrier.hard\_family\_running}, \lean{WidthBarrier.Obstruction.seeded},
+\lean{WidthBarrier.memory\_deficit\_running} ($B(k,1)$), \lean{WidthBarrier.joint\_obstruction\_running},
+\lean{Flags.D\_le\_memoryBound}, \lean{WidthBarrier.memoryBound\_le\_c\_adaptive},
+\lean{Flags.running\_deficit}, \lean{c\_adaptive\_le\_c\_running} (so (H) is equivalent to $\Cr=C$),
+\lean{WidthBarrier.memoryBound\_zero\_one}. Under (H):
+\lean{Flags.adaptive\_deficit}, \lean{WidthBarrier.memory\_deficit\_of\_comparison},
+\lean{WidthBarrier.joint\_obstruction\_of\_comparison}\\
+Theorem~\ref{thm:rates}, rates &
+\lean{WidthBarrier.upper\_budgets}, \lean{WidthBarrier.upper\_rates}, \lean{WidthBarrier.hard\_family\_running},
+\lean{WidthBarrier.matching\_rates\_of\_comparison} (at $C$ under (H))\\
+Lemma~\ref{lem:one-bit}, one exceptional label &
+\lean{WidthBarrier.one\_bit}\\
+Lemma~\ref{lem:transfer}, transfer &
+\lean{Flags.Board.comparison}, \lean{Flags.Board.schedule}, \lean{Flags.padding\_bound}, \lean{Flags.transfer}\\
+Lemma~\ref{lem:sampling}, sampling &
+\lean{Online.Market.compare}, \lean{Online.Market.error}\\
+Lemma~\ref{lem:reserve}, reserve &
+\lean{Online.Market.deletion}, \lean{Online.Market.parameters}, \lean{Online.Market.payoff}\\
+Lemma~\ref{lem:prediction}, prediction &
+\lean{WidthBarrier.predictor}\\
+Lemma~\ref{lem:regret}, two laws &
+\lean{Online.sure\_strip}, \lean{Online.two\_law\_regret}\\
+Lemma~\ref{lem:horizon}, horizon &
+\lean{Online.Direct.Horizon.short}\\
+Lemma~\ref{lem:exchange}, exchanges &
+\lean{Online.Direct.Game.swaps} (bound $2\tau$, intermediate sum in text)\\
+Lemma~\ref{lem:crossing}, crossings &
+\lean{Online.Direct.covariance}, \lean{Online.Direct.phase\_loss}, \lean{Online.Direct.Plan.action\_total}\\
+Lemma~\ref{lem:ideal}, exact sets &
+\lean{Online.Direct.Plan.ideal}\\
+Lemma~\ref{lem:encoding}, encoding &
+\lean{Online.Direct.Plan.encoding}, \lean{Online.Direct.Plan.guarantee}\\
+Lemma~\ref{lem:decode}, decoding &
+\lean{PolyMemory.Design.query\_margin}, \lean{PolyMemory.Design.separated\_query}\\
+Lemma~\ref{lem:cut}, common cut &
+\lean{PolyMemory.tagged\_cut}\\
+Lemma~\ref{lem:advice}, regret &
+\lean{PolyMemory.augmented\_index}, \lean{PolyMemory.Design.finite\_regret}\\
+Lemma~\ref{lem:balance}, balance &
+\lean{WidthBarrier.hazard\_deriv}, \lean{WidthBarrier.post\_reward}, \lean{WidthBarrier.pending\_reward}\\
+Lemma~\ref{lem:expansion}, expansion &
+\lean{WidthBarrier.unrounded\_prophet\_error}, \lean{WidthBarrier.slice\_expansion}, \lean{WidthBarrier.reference\_depletion}\\
+Lemma~\ref{lem:switch}, policy change &
+\lean{WidthBarrier.hybrid\_path}, \lean{WidthBarrier.performance\_identity}, \lean{WidthBarrier.ordinary\_performance}\\
+Lemma~\ref{lem:center}, centering &
+\lean{WidthBarrier.suffixMean\_error}, \lean{WidthBarrier.centered\_continuation}, \lean{WidthBarrier.count\_moments}\\
+Lemma~\ref{lem:matching}, matching &
+\lean{WidthBarrier.hidden\_matching\_average}, \lean{WidthBarrier.status\_matching}\\
+Lemma~\ref{lem:strip}, price strips &
+\lean{WidthBarrier.strip\_integral}, \lean{WidthBarrier.strip\_improvement}, \lean{WidthBarrier.rounded\_instance}, \lean{WidthBarrier.BaseGame.hard}\\
+Lemma~\ref{lem:sign}, sign &
+\lean{SignCert.sign}, \lean{SignCert.depletion\_neg}\\
+Lemma~\ref{lem:run-cap}, mass cap &
+\lean{WidthBarrier.running\_competitor},
+\lean{WidthBarrier.capped\_optimum}\\
+Lemma~\ref{lem:run-stream}, stream bound &
+\lean{WidthBarrier.stream\_clock},
+\lean{WidthBarrier.stream\_bound}\\
+Lemma~\ref{lem:run-opt}, attainment &
+\lean{WidthBarrier.optimum\_exists}\\
+Lemma~\ref{lem:run-variation}, first variation &
+\lean{WidthBarrier.lowerSlopes},
+\lean{WidthBarrier.Variation.Move.online\_lim},
+\lean{WidthBarrier.Variation.response\_eq\_score},
+\lean{WidthBarrier.Variation.response\_price}\\
+Lemma~\ref{lem:run-contact}, stationarity &
+\lean{WidthBarrier.Variation.stationary}\\
+Lemma~\ref{lem:run-bottom}, crossings &
+\lean{WidthBarrier.Optimum.crossings},
+\lean{WidthBarrier.bottom\_geometry}\\
+Lemma~\ref{lem:run-rows}, three rows &
+\lean{WidthBarrier.RowGeometry.rows}\\
+Lemma~\ref{lem:run-slices}, shrinking slices &
+\lean{WidthBarrier.shrinking\_slices}\\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage

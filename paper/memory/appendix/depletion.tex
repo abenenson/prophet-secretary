@@ -1,0 +1,312 @@
+\section{Depletion in the finite construction}\label{app:depletion}
+\subsection{From G to finite inputs}
+Fix G from Theorem~\ref{thm:existence}. All constants implicit in $O(\cdot)$
+depend only on that game and slice. Use a sure label at $a$. Each of $m$
+special labels gives the maximum of a Poisson sample of intensity
+$\lambda\nu$ with $\lambda=\lambda_0/m$. Each of $N\ge4m$
+background labels uses intensity $(\Lambda-\lambda_0\nu)/N$,
+independently replacing its maximum by $Nd$ with probability $N^{-2}$.
+Empty maxima are zero. For large $m$ the prize $Nd$ exceeds the
+ordinary bound. The reference rule $\pi$ uses
+the base thresholds, ignores zeros and rank, and takes prizes.
+
+\subsection{Finite balance and the depletion term}
+All estimates below are uniform in $N\ge4m$ for sufficiently large
+$m$. We first compute the change in the value of the reference
+rule. The next subsection bounds the gain from changing that rule.
+
+Write $\Phi(v)=d+\int(c-v)_+\,d\Lambda(c)$. Passing to the monotone
+limits in the first-event equations and differentiating their
+integral forms gives
+\[
+ \Xc{}'=\Phi(\Xc{}),\qquad (h\Yc{})'=\max(a,\Xc{})+h\Phi(\Yc{}).
+\]
+To justify the limit, put $m_1=\int c\,d\Lambda(c)$ and $b=d+m_1$.
+Induct simultaneously on
+\[
+ \Xc{}_j(h)\le bh,\qquad U_j(h)\le ah+bh^2 .
+\]
+Both hold at zero iterations. Using $\max(u,v)\le u+v$ for
+nonnegative arguments bounds the next two integrands before the
+exponential factor by $b+\lambda_* bx$ and $a+2bx+\lambda_*(ax+bx^2)$, respectively.
+These are $f'(x)+\lambda_* f(x)$ for the two bounding polynomials $f$.
+Since $\mathcal K(f'+\lambda_* f)=f$ when $f(0)=0$, the induction closes.
+The limit equations hold in integral form up to the endpoints.
+
+Start at $0\le t_0<1$ with the sure label either absent or uniformly due
+in $(t_0,1)$. For ordinary labels independently keep their original
+uniform clocks, ignoring dates before $t_0$. We can omit a current
+label. Conditional on the sure date $s$, let $\mu_i$ be the law of
+ordinary label $i$, including any prize, and set
+\[
+ Q_i(t)=1-\int_{t_0}^t\int q_s(u,c)\,d\mu_i(c)\,du,\quad
+ H_s(t,dc)=\sum_i\frac{q_s(t,c)\,d\mu_i(c)}{Q_i(t)} .
+\]
+Each $Q_i$ is positive because a zero mark has positive probability.
+Products of the $Q_i$ give finite survival $Z_s^f$ up to a scheduled
+sure acceptance, after which it vanishes. For absent sure status
+use $\Xc{}$ throughout. The first ordinary payment density is
+$Z_s^f(t)\int c H_s(t,dc)$.
+
+\begin{lemma}[Balance in a finite suffix]\label{lem:balance}\status{Lean}
+Given G, if $v_0$ is the starting threshold,
+the finite reward satisfies
+\[
+ \E\pi-v_0=\E_s\int_{t_0}^1 Z_s^f(t)
+ \left[\int(c-v_s(t))H_s(t,dc)-\Phi(v_s(t))\right]dt .
+\]
+\end{lemma}
+\begin{proof}
+Differentiate survival times threshold on each side of the
+sure arrival and add expected payments. Before the sure date the
+threshold derivative has the extra term
+$(\Yc{}-\max(a,\Xc{}))/(1-t)$. Conditional on the sure offer still being
+due, survival to $t$ is identical for every $s>t$. The density
+of arrival given this status is $1/(1-t)$, and payment or passage
+changes the potential by $\max(a,\Xc{})-\Yc{}$. Averaging therefore cancels
+the extra term exactly. On expiry without a pending offer $\Xc{}(0)=0$.
+Equivalently integrate the pending term with its factor $1-t$
+before taking the endpoint. In detail, on either open interval put
+$Z=Z_s^f$ and $v=v_s$. Since $Z'=-Z\int H_s$, the ordinary
+payment density plus $(Zv)'$ equals
+\[
+ Z\left(\int(c-v)H_s-\Phi(v)\right)
+ +\ind_{\{t<s\}}\frac{Z}{1-t}\bigl(\Yc{}-\max(a,\Xc{})\bigr),
+\]
+with the second term omitted for absent status and both continuations
+evaluated at $1-t$. At $s$ the payment plus the jump of $Zv$ is
+$Z(s-)(\max(a,\Xc{})-\Yc{})$. Its average cancels exactly the last
+integral because $\Prb(s>t)=(1-t)/(1-t_0)$. This identity requires no comparison
+with arbitrary continuous-game policies.
+\end{proof}
+
+\begin{lemma}[Loss of the reference rule]\label{lem:expansion}\status{Lean}
+Given G, the expected maximum $P$ and reference payment satisfy
+\[
+ |P-R|\le(d+|R-d|)/N,\qquad
+ \left|\E\pi-\Cr R-\lambda_0^2 J_\nu/m\right|
+ \le K_G(m^{-2}+N^{-1})
+\]
+for a constant $K_G$ depending only on G.
+\end{lemma}
+\begin{proof}
+The chance $p_N$ of at least one prize lies between $1/N-1/N^2$
+and $1/N$ by the first two inclusion--exclusion bounds. Conditional
+on none, superposition gives expected maximum $R-d$. Hence
+$P=(1-p_N)(R-d)+p_N Nd$, proving the first inequality.
+
+Apply Lemma~\ref{lem:balance} at $t_0=0$ with the sure offer due.
+Write $q=q_s$, $A=A_{\nu,s}$ and $\bar\nu(c)=\nu((c,\infty))$.
+Atomlessness gives qualifying density
+$\lambda q(t,c)e^{-\lambda \bar\nu(c)}\,d\nu(c)$ per special label.
+Its denominator is $1-\lambda A(t)+O(\lambda^2)$, since replacing
+the exponential by one inside the time integral costs at most
+$\lambda^2$ using $\bar\nu\le1$. Expanding
+the quotient uses $|e^{-y}-1+y|\le y^2/2$ for $y\ge0$ and
+$(1-z)^{-1}=1+z+z^2/(1-z)$ for $0\le z\le\lambda\le1/2$.
+Summing, the special hazard minus the original slice hazard is
+\[
+ m\lambda^2 q(t,c)(A(t)-\bar\nu(c))\,d\nu(c)+O(m\lambda^3)\,d\nu(c).
+\]
+For a background label the same maximum formula uses measure
+$(\Lambda-\lambda_0\nu)/N$, with a factor $1-N^{-2}$.
+Its denominator is $1-O(1/N)$. Thus ordinary background excess
+agrees with the remaining stream excess to $O(1/N)$ in total.
+Prizes contribute $N(Nd-v_s(t))N^{-2}(1+O(1/N))=d+O(1/N)$.
+All bounds are uniform since thresholds and ordinary marks are
+bounded. The total hazard differs from the base qualifying rate
+by $O(1/m+1/N)$ including prizes. Integrating its negative logarithmic
+survival derivative gives $\sup|Z_s^f-Z_s|=O(1/m+1/N)$.
+In the leading correction we may therefore use $Z_s$ at cost
+$O(m^{-2}+N^{-1})$. Integrating the leading term against $(c-v_s(t))Z_s(t)$
+and averaging over $s$ gives $m\lambda^2J_\nu$. Now $\Yc{}(1)=\Cr R$
+by G and $m\lambda^3\le m^{-2}$.
+\end{proof}
+
+\subsection{What a controller can gain back}
+At rank $j$ write $I_j$ for controller survival, $u_j,u_j^0$
+for its stop decision and the reference decision, and $F_j$ for
+the continuation from passing and then using the reference rule
+given the full past. Extend the reference tests past any stop.
+The bounds here allow the controller to see the sure history
+for free. Assume $k\le m$.
+
+\begin{lemma}[Changing the policy]\label{lem:switch}\status{Lean}
+For the finite game given G,
+\[
+ \E Y_{\rm ctl}-\E\pi=\sum_j\E[I_j(u_j-u_j^0)(x_j-F_j)] .
+\]
+Zeros and prizes have nonpositive terms.
+\end{lemma}
+\begin{proof}
+Use the controller up to rank $j$ and the reference thereafter.
+Relative to switching one rank earlier, the policies agree if
+already stopped. Otherwise the only change at rank $j$ is between
+the price and the same expected reference continuation. Summing
+over $j$ gives the identity. The reference passes zero and accepts
+the largest possible price, so changing either decision cannot help.
+The summed probabilities of positive ordinary observations are at
+most $1+\Lambda((0,\infty))$ by bounding a nonempty Poisson sample
+by its size.
+\end{proof}
+
+For the estimates below fix a label, its ordinary positive value
+$x$, its date $t<1$ and the status of the sure offer. Now $j$ denotes
+the random rank of that label. Leave rank, state and survival random. The threshold
+$v_*$ is $\Xc{}(1-t)$ at the sure arrival or after it and $\Yc{}(1-t)$
+otherwise. Write $h=1-t$, and $M_1,M_2$ for population sizes
+excluding the current label. Pending counts $w,z$ are independent
+binomials with these sizes and parameter $h$. Then $F_j=f(w,z)$.
+
+\begin{lemma}[Centering before survival]\label{lem:center}\status{Lean}
+Given G, for each fixed observation as above there is a coefficient
+$a_1$ independent of the pending counts such that
+\[
+ F_j-v_*=a_1(w-M_1h)+e,\quad |a_1|=O(1/m),\quad
+ \E|e|=O(N^{-1/2}+m^{-1}),\quad \E|F_j-v_*|^4=O(m^{-2}).
+\]
+\end{lemma}
+\begin{proof}
+Averaging over these counts is exactly the suffix experiment
+at $t_0=t$ with the current label omitted. Each denominator still
+differs from one by $O(1/m)$ or $O(1/N)$, and the removed term
+costs at most that order including its expected prize component.
+The bracket in Lemma~\ref{lem:balance} is thus uniformly
+$O(1/m+1/N)$, giving $|\E F_j-v_*|=O(1/m+1/N)$.
+
+Couple adjacent counts by inserting a fresh independent draw
+at a uniform remaining date. The reference ignores rank and zeros.
+For some $K$ depending only on G, the forward differences satisfy
+\[
+ |\Delta_1 f|\le K/m,\qquad |\Delta_2 f|\le K/N,\qquad
+ |\Delta_1^2 f|\le K/m^2 .
+\]
+Indeed each insertion matters only for a positive mark, with probability
+$O(1/m)$ or $O(1/N)$. Ordinary marks are bounded and other prizes
+have bounded total expectation independently of that event. A new
+prize itself contributes $Nd/N^2$. In the four-term second difference
+both special insertions must be positive, costing $O(1/m^2)$.
+
+Put $p=\lfloor M_1h\rfloor$, $q=\lfloor M_2h\rfloor$,
+$i_0=\min(p,M_1-1)$ and $a_1=\Delta_1 f(i_0,q)$. First replace $z$
+by $q$, then telescope from $p$ to $w$. Each intervening increment
+differs from $a_1$ by at most $K|i-i_0|/m^2$ at index $i$, so
+\[
+ \begin{aligned}
+ r&=f(w,z)-f(p,q)-a_1(w-p),\\
+ |r|&\le K|z-q|/N+K|w-p|(|w-p|+1)/m^2 .
+ \end{aligned}
+\]
+Since $\E|z-q|\le1+\sqrt N$ and $\E(w-p)^2\le m+1$, taking
+$e=r-\E r+\E F_j-v_*$ proves the first-moment estimate.
+For an independent copy $(w',z')$, Jensen and the first differences give
+\[
+ \E|F_j-\E F_j|^4\le\E|f(w,z)-f(w',z')|^4
+ \le 8K^4\E\left(\frac{|w-w'|^4}{m^4}+\frac{|z-z'|^4}{N^4}\right).
+\]
+In the fourth moment of a sum of $M$ centered Bernoulli variables
+only single indices and pairs survive, giving at most $M+3M^2$.
+Center both copies at their common mean to obtain $O(m^{-2})$
+since $N\ge m$. The shift to $v_*$ adds only $O(m^{-4})$.
+\end{proof}
+
+\begin{lemma}[Hidden matching]\label{lem:matching}\status{Lean}
+Given G, for $f_0=I_j\ind_{\{u_j\ne u_j^0\}}$ under the same conditioning,
+\[
+ |\E f_0(w-M_1h)|\le \frac{\sqrt k}2+
+ \frac{\mathcal L}2+\frac{m}{2\sqrt{N-k-1}},\qquad
+ \mathcal L=\sqrt{8m\ln(S+1)/\lfloor\log_2m\rfloor}.
+\]
+\end{lemma}
+\begin{proof}
+Split $w=w_D+w_U$ into designated and undesignated special
+labels. The first centered term costs at most $\sqrt k/2$ by
+variance and $|f_0|\le1$. Match the $p$ undesignated special labels
+by a uniform independent injection $\iota$ into the $L\ge N-k-1$
+eligible background labels (undesignated and excluding the current
+label). Let $r$ count all pending eligible labels and $r_\iota$
+the pending partners. The controller never sees $\iota$, so for
+fixed dates and marks $\E_\iota r_\iota=pr/L$ and
+\[
+ \E f_0(w_U-ph)=\E f_0(w_U-r_\iota)+p\,\E f_0(r/L-h).
+\]
+The last term costs at most $p/(2\sqrt L)$ by binomial variance.
+
+Fix the injection, marks, unpaired dates, unordered matched dates
+and orientations of pairs not straddling $t$. Only straddling pairs
+affect $w_U-r_\iota$. Each contributes a fair sign, positive when
+the special label is pending. In order of their earlier endpoints
+these signs are independent. Each sign determines the label and mark
+at one arrival before $t$. Every intervening transition is fixed,
+since the free records contain no paired labels. With one absorbing
+stopped state, $2f_0-1$ is therefore a width-$(S+1)$ computation.
+Pad to $m$ signs by ignoring extras. Conditionally, Lemma~\ref{lem:prediction}
+gives
+\[
+ 2|\E f_0(w_U-r_\iota)|\le
+ \sum_{i=1}^m|\E (2f_0-1)\xi_i|\le\mathcal L .
+\]
+Average over the exposure and use $p\le m$.
+\end{proof}
+
+\begin{lemma}[Gain near indifference]\label{lem:strip}\status{Lean}
+Given G, there is $K'_G>0$ such that for every $\rho>0$,
+\[
+ \E Y_{\rm ctl}-\E\pi\le K'_G
+ \left(\rho\left(\frac{1+\sqrt k+\mathcal L}m+\frac1{\sqrt N}\right)
+       +\frac1{m^2\rho^2}\right).
+\]
+\end{lemma}
+\begin{proof}
+At distance $g=|x-v_*|$ the term in Lemma~\ref{lem:switch} is
+$-gf_0-(1-2u_j^0)f_0(F_j-v_*)$. The reference action is fixed
+by the observation. By Lemmas~\ref{lem:center} and~\ref{lem:matching}
+the conditional expected gain is at most
+\[
+ |a_1|\,|\E f_0(w-M_1h)|+\E|e|
+ \le K\left((1+\sqrt k+\mathcal L)/m+1/\sqrt N\right),
+\]
+since $N-k-1\ge N/2$. For $g>0$, the positive part of the gain
+is at most $(|F_j-v_*|-g)_+\le |F_j-v_*|^4/g^3$, with expectation
+at most $K/(m^2g^3)$. For each sure status the lower slope
+$\sigma$ bounds the length of $\{g\le\rho\}$ by $2\rho/\sigma$.
+Use the first estimate there. The other strips give at most
+\[
+ \sum_{i\ge0}\frac{4\cdot2^i\rho}{\sigma}
+             \frac{K}{m^2(2^i\rho)^3}
+ =\frac{16K}{3\sigma m^2\rho^2},
+\]
+using $\{2^i\rho<g\le 2^{i+1}\rho\}$. Status probabilities are at
+most one. Sum over the finitely many statuses and integrate over
+ordinary positive marks, whose summed mass is at most $1+\lambda_*$
+by Lemma~\ref{lem:switch}.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:hard}]
+Given G, combine Lemmas~\ref{lem:expansion} and~\ref{lem:strip}.
+Take $\rho=B_0/\sqrt m$. For $k\le\alpha m$, $S\le m^\chi$,
+$N\ge Qm$, multiplying by $m$ gives
+$O(B_0(m^{-1/2}+\sqrt\alpha+\sqrt\chi+Q^{-1/2})+B_0^{-2})$.
+Indeed $\ln(S+1)\le\ln 2+\chi\ln m$ and for fixed $\chi>0$
+we may require $m^\chi\ge2$. Then $\ln(S+1)\le2\chi\ln m$ and
+$\lfloor\log_2 m\rfloor\ge(\ln m)/(2\ln2)$ give
+$\mathcal L/\sqrt m\le\sqrt{32\chi\ln2}$. The reference and benchmark errors
+after multiplication by $m$ add $O(m^{-1}+Q^{-1})$. Write
+$\omega=-\lambda_0^2J_\nu>0$ and take a common constant $K$ in
+these bounds, depending only on G. Require, in order,
+\[
+ K B_0^{-2},\quad K(B_0 Q^{-1/2}+Q^{-1}),\quad
+ KB_0(\sqrt\alpha+\sqrt\chi),\quad K(B_0m_0^{-1/2}+m_0^{-1})
+ \quad\text{each }<\omega/8 .
+\]
+Each choice leaves the earlier inequalities intact, so the scaled
+errors and improvement sum to less than $\omega/2$.
+Round all ordinary marks down on mesh $m^{-2}$, preserving prizes.
+Any controller on the rounded game can be simulated by rounding
+the current and recorded marks, earning at least as much on the
+original game. Thus rounded reward is at most $\Cr P-\omega/(2m)$.
+The rounded expected maximum $P'$ lies in $[P-m^{-2},P]$.
+Enlarge $m_0$ so $0<P'\le3R/2$ and $\Cr/m^2\le\omega/(8m)$.
+The reward is then at most $\Cr P'-3\omega/(8m)$, giving
+$c=\min(1,\omega/(4R))$.
+\end{proof}

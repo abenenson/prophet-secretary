@@ -1,0 +1,112 @@
+\section{The sign of the depletion integral}\label{app:sign}
+The last step of Theorem~\ref{thm:existence} requires a strict sign.
+We prove it uniformly over the parameters and weights below.
+Appendix~\ref{app:existence} derives these parameters from the minimizing
+game and identifies the limiting depletion integral.
+Use a mass $\pi_0$ and two horizons $a_*,b_*$. Write
+$E(x)=e^{-\pi_0 x}$, $M_j(x)=\int_0^x y^j E(y)\,dy$, $F=M_0$,
+$u=\max(a_*,b_*)$, $w=\min(a_*,b_*)$. Define
+\[
+ z=\frac1{b_*}\int_0^w(w-y)E(y)\,dy,\quad v=F(u)+E(u)z,\quad
+ d_*=u+\min\{1-u,-\ln(1-\pi_0 z)/\pi_0\}.
+\]
+For $x\le a_*$ set $(\ell,\zeta,q)=((b_*-x)_+,F(a_*),E(a_*))$ and for $x>a_*$
+use $(\min(d_*,\max(x,b_*)),0,1)$. Suppressing argument $\ell$ on the
+moments, define
+\[
+ \begin{aligned}
+ c_1(x)&=\ind_{\{x\le a_*\}}E(\ell)-M_0,&
+ c_2(x)&=(F(a_*)-\zeta)M_0-qM_1,\\
+ j(x)&=(v-\zeta)(M_1-M_0/2)+q(M_1-M_2)/2 .
+ \end{aligned}
+\]
+\begin{lemma}[Depletion sign]\label{lem:sign}\status{Lean}
+Let $0<\pi_0\le3.5$, $0<a_*\le0.724$, $0<b_*\le1$,
+$F(a_*)\le0.724E(a_*)$ and $0.038F(1)\le F(a_*)E(1)$.
+Suppose $W$ is a.e.\ measurable on $(0,1]$ and
+\[
+ W=1\ (0\le x\le b_*),\quad
+ 1\le W(x)\le e^{\pi_0(x-b_*)}\ (b_*<x\le d_*),\quad
+ E(x-d_*)\le W(x)\le e^{\pi_0(d_*-b_*)}\ (d_*<x\le1).
+\]
+If $\int_0^1 Wc_1=\int_0^1 Wc_2=0$, then $\int_0^1 Wj<0$.
+\end{lemma}
+\begin{proof}[Certified proof]
+The certificate subdivides the closed parameter box and tests
+the price inequalities before treating both possible orders of
+$a_*,b_*$. On a surviving region it supplies coefficients $\alpha,\beta_{\rm row}$
+and $e\in\{0,1\}$ for which the integral of
+$W(\alpha c_1+\beta_{\rm row} c_2+ej)$ is strictly negative.
+When $e=0$ this excludes stationarity. When $e=1$ it proves the sign.
+
+Here is the enclosure used for a region. Write
+$R=\alpha c_1+\beta_{\rm row} c_2+ej$, $R_0=\int_0^1R(x)\,dx$ and
+$g(x)=e^{\pi_0(x-b_*)}-1$. Integrate the baseline $R_0$ by
+splitting at $w,a_*,u,d_*$. On each piece $\ell$ is constant or has
+slope $\pm1$, and $xM_j(x)-M_{j+1}(x)$ is a primitive of $M_j$.
+For an interval $I=[s,t]\subseteq[b_*,d_*]$ set
+$U(I)=(t-s)(g(s)+g(t))/2$. Convexity gives
+$0\le\int_I(W-1)\le U(I)$.
+
+On the idle interval $I_0=[b_*,u]$ the row equals $\alpha$ almost
+everywhere. Split $[u,d_*]$ into equal panels $I_i$, $1\le i\le h$,
+and enclose the row on the interior of each panel by an interval
+$\mathcal R_i$. Write $R_\infty$ for the constant row beyond $d_*$
+(using the formula with $\ell=d_*,\zeta=0,q=1$), and $t_*=1-d_*$.
+Interval multiplication and the upper endpoint operator $\sup$ give
+\[
+ \begin{aligned}
+ \int_0^1 WR
+ &\le R_0+\sup\bigl([0,U(I_0)]\alpha\bigr)
+    +\sum_{i=1}^h\sup\bigl([0,U(I_i)]\mathcal R_i\bigr)\\
+ &\quad+\sup\bigl([F(t_*)-t_*,\,t_*g(d_*)]R_\infty\bigr).
+ \end{aligned}
+\]
+Indeed, on each panel the correction is its nonnegative mass
+times a weighted average of $R$. On the tail, direct integration
+of the two envelopes gives the displayed signed mass interval.
+All terms are enclosed over the entire parameter region, with
+shared affine coordinates and outward rounding in units of $2^{-46}$.
+The logarithm uses $\pi_0 z\le3/4$. The kernel checks the strict
+upper bounds and the covering splits, including shared faces.
+\end{proof}
+
+\pagebreak
+\paragraph{A worked box.}
+Consider the first four-panel leaf of the second data block on
+the side $a_*\le b_*$. Its coefficients are $(0,0,1)$. The
+following hand calculation covers the slightly larger region
+\[
+ 0<\pi_0\le7/64,\qquad 1/32\le b_*\le3/64,\qquad 0<a_*\le b_* .
+\]
+The leaf tests the depletion row itself, without a stationarity
+correction. We can bound it directly. Since $\pi_0 b_*\le21/4096$,
+$E(b_*)^2\ge0.98$, $F(b_*)\ge0.99b_*$ and $z\le b_*/2$.
+The inequality $-\ln(1-y)\le y/(1-y)$ gives
+$d_*\le b_*+z/(1-\pi_0z)\le1.51b_*$. In the formula for $v$ use
+$z\ge E(b_*)a_*^2/(2b_*)$ to get
+\[
+ v-F(a_*)\ge E(b_*)^2\bigl(b_*-a_*+a_*^2/(2b_*)\bigr)
+ \ge0.49b_* .
+\]
+Since $E$ decreases, pairing $y$ with $\ell-y$ gives
+$M_1(\ell)\le\ell M_0(\ell)/2$. Using $0\le q\le1$ we obtain
+\[
+ j(x)\le M_0(\ell)\bigl(-(v-\zeta)(1-\ell)/2+\ell/4\bigr).
+\]
+Up to $a_*$ we have $\ell\le b_*$, so the bracket is at most
+$-0.49b_*(1-b_*)/2+b_*/4\le0.02b_*$ and $M_0(\ell)\le b_*$.
+After $a_*$ we have $\zeta=0$, $v\ge0.99b_*$ and $b_*\le \ell\le1.51b_*$.
+The bracket is then at most
+$-0.99b_*(1-1.51b_*)/2+1.51b_*/4\le-0.08b_*$ and
+$M_0(\ell)\ge0.99b_*$. As $W=1$ up to $a_*$ and
+$W\ge1-\pi_0\ge0.89$ thereafter,
+\[
+ \int_0^1 Wj\le b_*^2
+ (0.02a_*-0.08\cdot0.99\cdot0.89(1-a_*))<-0.06b_*^2.
+\]
+
+\paragraph{Replaying the certificate.}
+The Lean kernel verifies Lemma~\ref{lem:sign} by replaying the certificate
+from the tree and coefficients supplied in release~v2.0.0. This checks
+the data without regenerating them.

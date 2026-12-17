@@ -1,0 +1,122 @@
+\section{What counts as memory}\label{sec:model}
+Write $[n]=\{1,\ldots,n\}$. The marks $X_i$ are independent, with
+known laws, and independent of the uniform permutation of $[n]$.
+Passing the final offer pays zero. On the unseen set $A$ the optimal
+continuation satisfies
+\[
+ V(\varnothing)=0,\qquad
+ V(A)=\frac1{|A|}\sum_{i\in A}\E\max\{X_i,V(A\setminus\{i\})\}
+ \quad(A\ne\varnothing).
+\]
+Indeed, conditioning on the next identity leaves a uniformly ordered
+remainder and fresh independent marks. Thus even a policy that remembers
+all rejected values cannot improve on this recursion. Write
+$V(I)=V([n])$. We restrict attention to $n\ge1$ and finite $P(I)$.
+At $P=0$ any rule suffices. Ratios assume $P>0$.
+
+\paragraph{States.}
+An $S$-state controller starts in a specified state. At rank $j$ its
+measurable table reads the state, $j$, the current label $i$ and its
+mark $x$. It either takes $x$ or passes and writes one of $S$ states.
+The state can change even on rejecting zero. A budget of $\ell_{\rm bit}$ bits permits
+$2^{\ell_{\rm bit}}$ states. The size of the table, its instance-specific constants
+and computation within a transition are free. Anything persisting
+between transitions, including an adjustable pointer, must fit in the
+state. An independent random seed can be read throughout.
+We require measurable, integrable rewards over the seed.
+
+Our lower bounds allow controllers to observe
+independent uniform arrival dates on $[0,1]$ in addition to ranks.
+Sorting these dates generates the permutation, as in the
+arrival model of Ehsani et al.~\cite{ehks}. Conditional on the
+ordered list of dates and the seed, the permutation remains uniform
+and the marks keep their product law. Substituting the date at each
+rank from this fixed read-only list leaves a positional controller of
+exactly the same width. For a designated record substitute the
+date at its recorded rank as well. Some fixed list and seed attain
+at least the mean payment. On finite supports we can make every
+test Borel by rejecting off support.
+All our upper bounds use positional controllers. Their actions
+and updates ignore the dates of both current and recorded offers.
+
+\paragraph{Flags and richer records.}
+Choose $K\subseteq[n]$, $|K|\le k$, from the laws before play. With
+flags alone the only record before rank $j$ is the subset $F\subseteq K$
+already seen. On passing $i$ the new record is $F\cup(K\cap\{i\})$.
+For Borel acceptance sets $A_{j,i,F}$ take the first $X_i\in A_{j,i,F}$.
+With expected reward $W(I;K,A)$, put
+\[
+ D_k=\inf_I\ \sup_{|K|\le k,A}\frac{W(I;K,A)}{P(I)},\qquad
+ C=\inf_I\frac{V(I)}{P(I)} .
+\]
+These infima allow general laws. When $k\ge n$ every unseen set can
+be reconstructed. At $k=0$ the tests see only position, identity
+and mark. For these \emph{first-eligible} rules, $\cf$ is the infimum
+over finite-support inputs of their supremum ratio to $P$.
+The companion paper~\cite{paperi} proves
+$0.720\le\cf<0.722260$, $\cf+10^{-11}\le C$ and $C<0.722635386$.
+
+For the competitive obstruction we give a controller both $S$ states
+and the complete history of the designated labels, including ranks,
+dates and marks. Denote the infimum over finite-support inputs of the
+best ratio \emph{without free history beyond these records} by
+$B(k,S)$. No label gets a free record. Theorem~\ref{thm:hard} grants
+the sure history for free and is therefore stronger.
+Theorem~\ref{thm:hard} gives $D_k\le B(k,1)$, and $\ell_{\rm bit}$ writable bits
+without free records correspond to $B(0,2^{\ell_{\rm bit}})$. Lower bounds in the
+stronger model apply to presence flags as well. In particular,
+counting how many of a group have arrived may be cheap in bits even
+when it requires many flags.
+
+\begin{table}[htb]
+\centering
+\caption{Notation used throughout the paper. Letters introduced inside
+a proof, a construction or an appendix are local to it.}\label{tab:notation}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.74\linewidth}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$n$, $[n]$ & Number of offers (labels) and $\{1,\ldots,n\}$\\
+$X_i$ & Offer (mark) of label $i$, nonnegative and independent\\
+$V(A)$, $V=V(I)$ & Optimal continuation on the unseen set $A$, and the online optimum\\
+$P=P(I)$ & Expected maximum $\E\max_iX_i$\\
+$C$, $\cf$ & $\inf_I V/P$, and the first-eligible constant on finite supports\\
+$\Cr$ & Running-reward infimum of Section~\ref{sec:competitive}\\
+$D_k$, $B(k,S)$ & Worst-case ratios with $k$ flags, or $k$ full records and $S$ states\\
+$k$, $S$ & Number of flags or designated labels, and number of states\\
+$\bits(\eps)$ & Least writable bits giving $(1-\eps)V$ on every finite-support input\\
+$\bits_{n,r}(\eps)$ & The same on inputs with $n$ labels and at most $r$ laws\\
+$r$, $T$ & Bound on the number of laws, and $\min(n,1/\eps)$ with $T=n$ at $\eps=0$\\
+$\theta$, $m_\theta$ & Exponent in $(0,1/6)$, and $\min(r,\lfloor\eps^{-\theta}\rfloor)$\\
+$g,a,L$ & Groups, anchors and pairs per group in Theorem~\ref{thm:index}\\
+$k_\eps,L_{\rm in}$ & $\lceil1/\eps\rceil$ and framed input length in Theorem~\ref{thm:eptas}\\
+$\varpi$ & Phase budget in Appendix~\ref{app:phases}\\
+$u,Z$ & Binary and auxiliary counts in Lemma~\ref{lem:regret}\\
+$m,N$ & Special and background population sizes in Theorem~\ref{thm:hard}\\
+$G_i(x)$, $y(x)$ & Expected excess $\E(X_i-x)_+$, and $\sum_i\Prb(X_i>x)$\\
+$\eta$ & $\eps/100$\\
+G, (H) & Extremal game and comparison $\Cr\le C$, equivalent to $C=\Cr$ by Section~\ref{sec:comparison}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Counting by law.}
+Permuting labels with the same law preserves the Bellman value.
+With $r$ laws an exact policy can therefore keep just the counts of
+unseen labels of each type~\cite[Section~2.2]{dgrtt}.
+Rank supplies the sum of the $r$ counts, so $(r-1)\lceil\log_2(n+1)\rceil$
+bits suffice for $V$.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lemma}[One exceptional label]\label{lem:one-bit}\status{Lean}
+If all labels except possibly one have the same law, one writable
+bit suffices to attain $V$ without free records.
+\end{lemma}
+\begin{proof}[Proof of Lemma~\ref{lem:one-bit}]
+Record whether the exceptional label has arrived. After deleting
+the current label, rank and this bit determine both remaining
+counts. They determine the Bellman threshold by symmetry, and the
+updated bit is available on every rejection.
+\end{proof}
+\end{minipage}\par

@@ -1,0 +1,200 @@
+\section{Which labels should be remembered?}\label{sec:flags}
+We prove Theorem~\ref{thm:flags}. Think of keeping a small set of
+labels intact and replacing the rest by a single stream. This makes
+the continuation easy to compute from flags. Two difficulties arise.
+A label with little chance of winning may matter at many prices, and
+a policy designed for independent draws from the stream will actually
+see labels sampled without replacement. We address them separately.
+
+\subsection{Charging the change in the maximum}
+Start with finite supports. Fix $K$, write $U=[n]\setminus K$,
+$u=|U|$, and take $M\ge\max(1,u)$. In the comparison game retain $K$
+and use $M$ independent draws from
+\[
+ \frac1M\left(\sum_{i\in U}\mathcal L(X_i)+(M-u)\delta_0\right).
+\]
+Call the expected maximum $P_M$. At price $x\ge0$ set
+$p_i=\Prb(X_i>x)$ and $s=\sum_i p_i$. The probability all offers
+are at most $x$ is bounded by
+\[
+ \prod_{i\in K}(1-p_i)\left(1-\frac{\sum_{i\in U}p_i}{M}\right)^M
+ \le \prod_{i\in K}(1-p_i)e^{-\sum_{i\in U}p_i}\le e^{-s}.
+\]
+The middle expression is the failure probability for a Poisson
+replacement, with expected maximum $P'_K$. Liu, Paes Leme, P\'al, Schneider and
+Sivan~\cite{lps} isolate a bounded exceptional set leaving small
+variables in an order-selection problem. With random order fixed,
+we choose exceptions by integrating the pooling cost over prices.
+In particular
+$P_M\ge P'_K\ge P_0:=\int_0^\infty(1-e^{-s(x)})\,dx$.
+Subtract the original failure probability from the middle expression.
+Since $(1-p)e^p\in[0,1]$, the difference is at most
+$e^{-s}\sum_{i\in U} f(p_i)$, where
+\[
+ 0\le f(p)=1-(1-p)e^p\le(p^2+p^3)/2\le p^2 .
+\]
+The middle inequality follows by using $e^p\ge1+p+p^2/2$.
+
+To integrate this bound, place all positive atoms consecutively on
+a line in decreasing price order, breaking ties arbitrarily. Give an
+atom length equal to its probability mass. Let $E_i$ be the union of
+the blocks of label $i$. The length of $E_i\cap[0,s]$ is exactly $p_i$.
+Define
+\[
+ w_i=\int_{E_i}e^{-t}dt,\quad z_i=\int_{E_i}e^{-t/2}dt,\quad
+ B_i(s)=\int_{E_i\cap[0,s]}e^t dt,\quad
+ v_i=\int_0^\infty e^{-s(x)} B_i(s(x))\,dx .
+\]
+Then $\sum w_i\le1$, $\sum z_i\le2$ and $\sum v_i=P_0$ since
+$\sum B_i(s)=e^s-1$. Cauchy--Schwarz gives
+\[
+ p_i^2\le w_i B_i(s),\qquad
+ p_i^2\le z_i\int_{E_i\cap[0,s]}e^{t/2}dt\le z_i\sqrt{p_i B_i(s)}.
+\]
+Consequently $p_i^3\le z_i^2 B_i(s)$, including at zero. Integrating,
+\[
+ P-P'_K\le\sum_{i\in U}w_i v_i,\qquad
+ P-P'_K\le\tfrac12\sum_{i\in U}(w_i+z_i^2)v_i .
+\]
+
+For nonnegative scores of total $R$, set aside the $d$ largest.
+If the largest remaining score is $t$, the sum of the remaining
+squares is at most $t(R-dt)\le R^2/(4d)$. If fewer than $d$ scores
+are available keep them all. Use the scores $\sqrt{w_i v_i}$ with
+$d=k$. Their sum squared is at most $P_0$, so the first inequality
+costs at most $P_0/(4k)$. Alternatively retain the $m_f$ largest $z_i$,
+leaving squared sum at most $1/m_f$. On the rest use
+$\sqrt{(w_i+z_i^2)v_i}$ with $d=k-m_f$. Their sum squared is at most
+$(1+1/m_f)P_0$. The second inequality therefore costs at most
+$(1+1/m_f)P_0/(8(k-m_f))$. Either selection gives $P\le(1+a)P_M$
+with loss $a$ uniform in~$M$.
+
+\subsection{Returning from independent draws to the given labels}
+Pad the actual input with $M-u$ zeros. Let $\mathcal U$ consist of $U$ and
+these zeros. For an unseen set $S$, let $V_*(S)$ be the optimal
+continuation with the comparison laws on $\mathcal U$. It depends only on
+$S\cap K$ and $|S\cap \mathcal U|$. On the actual input take label $j$ exactly
+when its price exceeds $V_*(S\setminus\{j\})$. Rank, current identity
+and flags suffice. Write $W(S)$ for the resulting continuation and
+$p(S,j)$ for its rejection probability on $j$.
+
+\begin{lemma}[Transfer from the mixture]\label{lem:transfer}\status{Lean}
+On the full padded set $S_0$, for $u\ge1$,
+\[
+ W(S_0)\ge V_*(S_0)-\frac{u-1}{2M}\sum_{i\in U}\E X_i .
+\]
+For $u=0$ the two values agree.
+\end{lemma}
+\begin{proof}
+Write $S-j=S\setminus\{j\}$. All $j\in S\cap \mathcal U$ face the same
+threshold $y=V_*(S-j)$. Set $g_i(S)=\E(X_i-y)_+$ for $i\in U$,
+even when $i$ is absent, and set all gains to zero if $S\cap \mathcal U$
+is empty. At a pooled arrival the comparison gain over $y$ is
+$\sum_{i\in U}g_i(S)/M$. The actual gain is $g_j(S)$ for a real
+label and zero for a dummy. A rejection adds the difference between
+the two continuation values. Hence $\Delta=M(W-V_*)$ satisfies
+\[
+ |S|\Delta(S)=\sum_{i\in U,j\in \mathcal U}
+ (\ind_{i\in S}-\ind_{j\in S})g_i(S)
+ +\sum_{\ell\in S}p(S,\ell)\Delta(S-\ell).
+\]
+
+Fix $i\in U$. Pay a credit $g_i$ once if the rule reaches $j$
+before stopping, evaluated just before seeing its mark. Its expectation
+$H_j(S)$ vanishes if $j\notin S$, lies in $[0,\E X_i]$, and satisfies
+\[
+ |S|H_j(S)=\ind_{j\in S}g_i(S)+
+ \sum_{\ell\in S}p(S,\ell)H_j(S-\ell).
+\]
+Indeed, the continuation term at $\ell=j$ vanishes. Taking differences
+and summing over pairs gives exactly the recursion for $\Delta$.
+All terms vanish at the empty set, so induction gives
+$\Delta(S)=\sum_{i\in U,j\in \mathcal U}(H_i(S)-H_j(S))$, with each pair
+using the credit for its own $i$.
+
+The key identity for distinct $i,j\in S\cap\mathcal U$ is
+\[
+ H_j(S-i)=H_i(S-j).
+\]
+Couple the orders by swapping the names $i,j$ and use the same
+marks on other labels. Before the credited arrival the remaining
+flag sets and pooled counts agree, hence so do all tests. At that
+arrival the credit depends only on these data and the fixed law
+of $i$, independently of the arriving mark. This proves the identity.
+
+Suppose $p(S,i)-p(S,j)\le\delta$ whenever both are present,
+where $\delta\ge0$. We prove $H_j(S)-H_i(S)\le\delta\E X_i/2$
+on these sets by induction on $|S|$. Subtract the two recursions.
+The sources cancel. The terms at $i,j$ together equal
+$(p(S,i)-p(S,j))H_j(S-i)\le\delta\E X_i$ by the swap.
+Each of the other $|S|-2$ terms is at most $\delta\E X_i/2$
+by induction. This includes the base case $|S|=2$ with no other
+terms. Divide by $|S|$. Since a dummy is always rejected and all
+rejection probabilities are in $[0,1]$, the resulting bounds are
+\[
+ H_j(S_0)-H_i(S_0)\le
+ \begin{cases}
+ 0 & j\text{ dummy or }j=i\quad(\delta=0),\\
+ \E X_i/2 & j\in U-i\quad(\delta=1).
+ \end{cases}
+\]
+Summing at $S_0$ proves the claim. With no real pooled labels the
+recursions coincide.
+\end{proof}
+
+Since $V_*(S_0)\ge CP_M\ge CP/(1+a)$, only the padding error
+remains. Conditional on the positions occupied
+by real offers, their order is uniform. Some fixed list of positions
+does at least as well as the average. Fix that list before play.
+If real rank $j$ occupies padded position $t_j$, then immediately
+before that offer
+\[
+ |S\cap\mathcal U|=M+|K|-t_j+1-|S\cap K|.
+\]
+The flags give the last term and rank indexes the fixed list.
+A skipped dummy changes neither flags nor the decision to continue.
+Thus the supremum over flag rules is at least the padded average
+for every $M$. Letting $M$ grow removes the error.
+
+For general laws truncate at the integer $j$ and round down to multiples of
+$2^{-j}$. The maximum increases to the true maximum, and a rule on the original
+input can run the rounded tests and collect the unrounded price.
+The designated set may depend on $j$. This proves the two bounds
+after taking suprema. More explicitly, for any fixed tolerance one
+first chooses $j$ so the loss in the expected maximum is small,
+then $M$ so the error in Lemma~\ref{lem:transfer} is small for that
+finite instance. This argument requires no maximizing rule on the
+original input. The same transfer at zero flags, using the
+finite-support guarantee $\cf$ directly, gives $D_0\ge\cf$.
+The opposite inequality follows by restricting the infimum.
+
+\subsection{The limit of this comparison}
+The constant $1/8$ in Theorem~\ref{thm:flags} comes from comparing
+expected maxima before and after pooling. The comparison itself cannot
+do better. On some inputs the expected maximum exceeds its pooled proxy
+by a factor of about $1+1/(8k)$, whichever $k$ labels are retained.
+\begin{theorem}[Sharp loss for the proxy]\label{thm:proxy}\status{Lean (both bounds); limit in text}
+For the worst relative loss from pooling, taken over finite-support
+instances with $P>0$, we have
+\[
+ R_k=\sup_I\min_{|K|\le k}(P/P'_K-1),\qquad \lim_{k\to\infty} kR_k=1/8.
+\]
+\end{theorem}
+\begin{proof}
+Take $m_f=\lfloor\sqrt k\rfloor$ for the upper limit. For the lower
+limit take $n=2k$ offers, label $j$ paying $j/n$ with probability
+$1/j$ and zero otherwise. At $x\in[(i-1)/n,i/n)$ original failure
+telescopes to $(i-1)/n$, so $P=(n+1)/(2n)$. We have
+$e^{-p}\ge(1-p)(1+p^2/2)$ since $f'(p)=pe^p\ge p$ and
+$e^{-p}\ge1-p$. Multiply over omitted $j\ge i$, keeping just linear
+terms in the extra factors. Integrating and changing summation order,
+\postdisplaypenalty=10000
+\[
+ P-P'_K\ge\frac1{2n^2}\sum_{j\in U}j^{-2}\sum_{i=1}^j(i-1)
+ \ge\frac{k-\sum_{j=1}^n1/j}{4n^2}.
+\]
+Divide by $P\ge P'_K>0$ and multiply by $k$ for the lower limit.
+\end{proof}
+The example controls only the change in expected maximum. An online
+rule could have slack on precisely those inputs where that change
+is large.
