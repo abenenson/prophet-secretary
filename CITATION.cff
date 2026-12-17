@@ -5,6 +5,7 @@ type: software
 version: "1.0.0"
 date-released: 2026-12-17
 repository-code: "https://github.com/abenenson/prophet-secretary"
+doi: "10.5281/zenodo.25337453"
 authors:
   - family-names: Benenson
     given-names: Adam
@@ -23,3 +24,5 @@ preferred-citation:
     - family-names: Benenson
       given-names: Adam
   year: 2026
+  doi: "10.5281/zenodo.25337542"
+  url: "https://github.com/abenenson/prophet-secretary/releases/tag/v1.0.0"
