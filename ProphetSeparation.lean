@@ -20,6 +20,9 @@ public import ProphetSeparation.Flow
 public import ProphetSeparation.OneFlag.Result
 public import ProphetSeparation.Flags.Result
 public import ProphetSeparation.SignCert
+public import ProphetSeparation.WidthBarrier.First
+public import ProphetSeparation.WidthBarrier.Dichotomy
+public import ProphetSeparation.WidthBarrier.Existence.Result
 public import ProphetSeparation.Bellman
 public import ProphetSeparation.Winner
 public import ProphetSeparation.Upper.Ceiling
