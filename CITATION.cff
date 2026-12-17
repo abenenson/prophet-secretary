@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper when using this formalization."
+title: "The prophet secretary constant exceeds every non-adaptive guarantee (Lean formalization)"
+type: software
+version: "1.0.0"
+date-released: 2026-12-17
+repository-code: "https://github.com/abenenson/prophet-secretary"
+authors:
+  - family-names: Benenson
+    given-names: Adam
+license: Apache-2.0
+keywords:
+  - prophet secretary
+  - optimal stopping
+  - adaptivity
+  - first-eligible rules
+  - Lean 4
+  - formal verification
+preferred-citation:
+  type: unpublished
+  title: "The prophet secretary constant exceeds every non-adaptive guarantee"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+  year: 2026

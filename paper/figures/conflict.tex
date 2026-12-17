@@ -1,0 +1,30 @@
+% Figure 2: thresholds on the conflict instance I_8. Data from conflict_i8.dat,
+% written by:  python3 -I paper/figures/conflict_i8.py
+\begin{tikzpicture}
+  \begin{axis}[
+    width=13cm, height=6.4cm,
+    xmin=0, xmax=0.44, ymin=1.16, ymax=1.46,
+    xlabel={elapsed time}, ylabel={price},
+    ytick={1.192,1.222,1.253,1.282,1.316,1.349,1.383,1.420},
+    yticklabels={1.192,1.222,1.253,1.282,1.316,1.349,1.383,1.420},
+    yticklabel style={font=\scriptsize},
+    xticklabel style={font=\scriptsize,/pgf/number format/fixed},
+    ymajorgrids, grid style={black!30,line width=0.3pt},
+    set layers=axis on top,
+    axis lines*=left, tick align=outside,
+    label style={font=\footnotesize},
+    legend style={draw=none,font=\footnotesize,at={(1,0.98)},anchor=north east,
+      /pgfplots/on layer=axis foreground,fill=white,fill opacity=1},
+    legend cell align=left,
+    table/comment chars={\#},
+  ]
+    \addplot[name path=F,black!55,dashed,thick] table[x=u,y=F] {figures/conflict_i8.dat};
+    \addlegendentry{first-eligible cutoff}
+    \addplot[name path=B,black,thick] table[x=u,y=B] {figures/conflict_i8.dat};
+    \addlegendentry{adaptive, sure offer pending}
+    \addplot[name path=A,accent,thick] table[x=u,y=A] {figures/conflict_i8.dat};
+    \addlegendentry{adaptive, sure offer passed}
+    \addplot[accent!9] fill between[of=F and A];
+    \addplot[black!5] fill between[of=B and F];
+  \end{axis}
+\end{tikzpicture}

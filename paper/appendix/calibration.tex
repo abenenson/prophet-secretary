@@ -1,0 +1,631 @@
+\section{The first-eligible lower bound 0.720}\label{app:calibration}
+
+Following Lemmarc, Lemma~2~\cite{lemmarc}, we use final acceptance
+intervals on independent uniform dates. Each type receives a fixed
+fraction of its conditional winning probability. We prove the $0.720$
+bound by a one-stage estimate of the time these intervals require.
+The estimate charges all atoms to a single price on the rank interval
+$[0,1]$. The same price must pay for every label.
+We adapt the residual secant, common deficit, rank, increment comparison
+and column allocation from Lemmarc~\cite[\S\S3.1--4, Lemma~3]{lemmarc}
+(\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}).
+For our one-stage bound we retune the tariff and residual rows,
+recompute the price polygons, and verify the analytic comparisons and
+finite estimates in Lean.
+
+\paragraph{Roadmap.}
+Suppose the clock takes at least one unit of time. First we bound
+its speed from above. Then the total shortfall from this envelope is
+small, no matter where it occurs. We price that shortfall on each
+of 128 intervals. The increment comparison lets us use the same
+prices for atoms of different labels. Summing over disjoint ranks
+then gives a total cost strictly below what the clock requires.
+The gap $2.509488\cdot10^{-5}$ is the difference between the certified
+lower bound on availability and the largest allowed column integral.
+
+Here $K$ integrates joint survival, $H$ is the uncredited score and
+$\bar D$ bounds speed. We use $D(p,r,w)$ for a payment and $D_{u,e}$
+for a correction to a price. The reciprocal survival $h$ is normalized
+to end at one in the moment comparison. On a slice the survival
+itself ends at one.
+
+\subsection{The clock in mass coordinates}
+
+Put $c=720/1000$. For a finite-support instance with $n>0$, choose the
+largest pair $(X_i,i)$ in lexicographic order, including when the maximum
+is zero. Write $W_i(v)$ for its conditional winning probability. We take
+the score to be zero at null atoms.
+
+\paragraph{Priority.}\label{lem:cal-priority}
+For this selector, $\sum_i\E[W_i(X_i)X_i]=\PRO$.
+Condition on the selected type and sum over labels. The first component
+of the greatest pair is the maximum value.
+
+For any selector, take a schedule at scale $c$ with durations $x_i(v)$,
+survivals $s_i$, joint survival $L=\prod_i s_i$ and
+$A_i(t)=\int_0^t\prod_{j\ne i}s_j(u)\,du$. Thus
+$A_i(x_i(v))=cW_i(v)$, with $W_i$ now referring to that selector.
+Write $K(t)=\int_0^t L(u)\,du$ and define $T$ and $g$ on $z\ge0$ by
+\[
+ K(T(z))=cz,\qquad g(z)=\frac{c}{L(T(z))}.
+\]
+The clock is defined past time one. This avoids assuming that the
+durations fit before bounding them.
+
+\paragraph{Time.}\label{lem:cal-time}
+For every such schedule, $T(1)=\int_0^1g(z)\,dz$.
+The normalized clock is an increasing bijection of the nonnegative ray
+with continuous inverse. Its derivative is $L/c>0$. Differentiate the
+inverse on the open ray and integrate, using $T(0)=0$ and continuity at
+zero.
+
+Define the uncredited score and the nominal speed polygon by
+\[
+ H(z)=\sum_i\E\bigl(W_i(X_i)-A_i(T(z))/c\bigr)_+,\qquad
+ U(k/32)=\frac{c}{1-c\widehat H(k/32)}\quad(0\le k\le32).
+\]
+Here $\widehat H(k/32)$ is the certified upper bound on $H(k/32)$. Interpolate
+$U$ linearly between knots. Balance gives $L(T(z))=1-cH(z)$.
+
+\paragraph{Speed envelope.}\label{lem:cal-speed}
+For every selector and schedule at scale $c$, $g(z)\le U(z)$ for
+$0\le z\le1$.
+At $T(z)$ abbreviate $A_i(T(z))/c$ by $o_i$ and survival by $s_i$. Let $\lambda_i$
+be the probability that $W_i(X_i)>o_i$. Then $o_i'=1/s_i$, so $o_i\ge z$.
+Each residual summand $E_i=\E(W_i-o_i)_+$ is convex with right
+derivative $-\lambda_i/s_i$. Also $0\le H(z)\le1-z$ by
+$(W_i-z)_+\le(1-z)W_i$. Hence $H(1)=0$ and $H(0)=1$.
+
+\emph{Backward recurrence.}
+At an interior knot $z=k/32$ write $\Delta=1/32$. A row either uses
+the cap $1-z$ or specifies a trial $a\le \widehat H(k/32)$, a tilt $0\le q<1$
+and a nonnegative polygonal potential $F$. If $H(z)\ge a$, the
+potential test below gives
+\[
+ H(z)+qz\sum_i\lambda_i/s_i\le F(1).
+\]
+By the right tangent of $H$,
+\[
+ H(z)\le\frac{\Delta F(1)+qz H(z+\Delta)}{\Delta+qz}
+ \le\frac{\Delta F(1)+qz \widehat H((k+1)/32)}{\Delta+qz}\le \widehat H(k/32) .
+\]
+The middle step uses backward induction and the last is the row's
+numerical check. Below the trial we already have the bound.
+
+\emph{Potential test.}
+Fix one label and suppress its index. Write $v=\E[W_i\ind_{\{W_i>o_i\}}]$,
+and if $v>0$ put $x=\lambda o/v\in[0,1]$, so $E=v(1-x)$.
+A zero $v$ contributes nothing. In each of 128 bins of $v$ the row
+uses constants $0<b\le1$, $d\ge0$ and a positive nondecreasing upper
+bound $S(x)$ on survival, with
+\[
+ \frac{z\lambda}{vs}\le bx+d,\qquad
+ \frac{z\lambda}{v}\le\psi(x)=S(x)(bx+d).
+\]
+The function $\psi$ is convex, with positive derivative, and is extended
+by its tangent beyond $1$. For each $v\le m\le1$ the test requires a
+$y\ge0$ with
+\[
+ \psi(y)\le z/m,\qquad
+ v[1+qd-(1-qb)y]\le F(m)-F(m-v).
+\]
+Indeed the label charge $E+qz\lambda/s$ is at most the same affine
+expression at $x$. Subtract the potential increment and use the
+tangent at $x$ to bound the difference above by
+\[
+ \frac{(1-qb)z}{\psi'(x)}(v/m-\lambda).
+\]
+For $\lambda<1$ and $m>v$, the parenthesis is at most
+$(1-\lambda)\log(m(1-\lambda)/(m-v))$ by $\log u\le u-1$.
+For $\lambda=1$ it is nonpositive. Use the summation by parts
+in Lemma~\ref{lem:chain} with masses $v_i$, factors $1-\lambda_i$
+and slopes $(1-qb_i)z(1-\lambda_i)/\psi_i'(x_i)$.
+The subset constraints follow from eligibility, so the positive-slope
+block never reaches $m=v$. Summing and dropping the nonnegative
+terminal potential proves the test's asserted budget.
+
+\emph{The two bounds in a bin.}
+For clarity we give the formulas used to construct the test.
+Let $[v_0,v_1]$ be the bin, $k_0=cv_0$, $\sigma=\prod_{j\ne i}s_j$,
+$P=\sum_{j\ne i}\lambda_j/s_j$ and $A=co$. As a function of
+own area, rival survival has nonincreasing derivative $P$. Thus
+at earlier area $u$ it is at most $\sigma-P(A-u)$. Own survival
+at that area is at most $s-\lambda\int_u^A 1/\sigma(y)\,dy$,
+since the active probability was at least $\lambda$.
+Integrating over $u$ and applying Jensen with weight $y$ gives
+\[
+ cz\le sA-\lambda\int_0^A\frac{y}{\sigma(y)}\,dy
+ \le sA-\frac{\lambda A^2}{2(\sigma-PA/3)} .
+\]
+In particular $z\le o(1-c(v+E)/2)$ since $s\le1-cE$ and
+$\lambda o=v-E$. Set $U_*=(1-z/(1-k_0/2))_+$.
+Then $1-o\le U_*$ and $E\le v_1U_*$ since $v\le\lambda$.
+The rival residual $H-E$ is between $a-E$ and $(1-z)P$.
+Also $zP\le1-H-vx$ by $z/s_j\le o_j$.
+Using $s\sigma=1-cH$ and $so\ge z$ gives
+\[
+ s(\sigma-PA/3)\le R=1-ca-\frac{cz(a-v_1U_*)_+}{3(1-z)}.
+\]
+Thus $z\lambda/(vs)\le x-k_0x^2/(2R)$, whose affine upper bound
+at slope parameter $\tau$ gives $b=1-k_0\tau$, $d=k_0\tau^2R/2$.
+
+For the future, $\sigma\le1-c(H-E)$ since remaining rival credits
+are the integral of own survival against the increase of rival survival.
+At fraction $u$ of a remaining active window the mass coordinate
+has advanced by at most $uU_*$ by convexity of $K$ and $o_i'\ge1$.
+The rival residual there is at least $H-E-PuU_*$ by its tangent.
+Integrate the resulting survival bound on the first fraction
+$\xi\in[0,1]$ of each such window and use one on the rest. Summing
+the remaining credits gives
+\[
+ cE\le(1-s)\bigl[1-c\xi(H-E)+c\xi^2 P U_*/2\bigr].
+\]
+With $H\ge a$ and $zP\le1-a-v_0+E$ the bracket is at most
+$R_0+cE\theta$, where
+\[
+ R_0=1-c\xi a+c\xi^2U_*(1-a-v_0)/(2z),\qquad
+ \theta=\xi+\xi^2U_*/(2z).
+\]
+The bin checks $R_0>0$ and $R_0+k_0\theta>k_0$.
+Since $cE\ge k_0(1-x)$ this yields
+$S(x)=1-k_0(1-x)/(R_0+k_0\theta(1-x))$.
+It is positive, nondecreasing and convex, as required for the product
+with $bx+d$.
+
+Finally balance gives the speed bound at every knot. Positive concave
+survivals make $L$ log-concave and nondecreasing, hence $1/L$ convex
+and nonincreasing. The inverse $T$ of the convex increasing $K/c$
+is concave, so $g=c/L(T)$ is convex. The chord bounds it throughout
+each interval, and integration gives the trapezoid bound.
+
+\subsection{One price for all ranks}
+
+Return to the priority selector. Consider only atoms $(i,v)$ with
+$\Prob(X_i=v)>0$. Let $p$ be the mass
+of strictly larger values of label $i$, $q=p+\Prob(X_i=v)$ and
+$w=W_i(v)$. Its rank interval runs from $(1-q)w$ to $(1-p)w$.
+Indeed, the two endpoints are the probabilities that the greatest pair
+is strictly below, or at most, $(v,i)$. The intervals therefore have
+disjoint interiors even across labels. We need a bound on how much a
+unit change of rank costs.
+
+A speed $G$ in the comparison is continuous, nonincreasing and in
+$[0,\bar D]$ on the nonnegative ray, where $\bar D=2.61$ rounds up the actual
+speed bound $c/(1-c)=18/7$. Write $T_G(z)=\int_0^zG$ for $z\ge0$,
+extended by zero to the left. For prior mass $p$ an arc has survival
+$a+pT_G(z)$ and accumulates score at its reciprocal rate. The next
+estimate controls how a marginal cost changes with $a$.
+
+\paragraph{Increment comparison.}\label{lem:cal-increment}
+Let $h$ be positive, continuous, nonincreasing and log-convex on $[0,1]$,
+with $h(1)=1$. Let $b$ be continuous there with $hb=1$ and
+$b(y)-b(x)\le \bar D\int_x^y b$ for $0\le x\le y\le1$. Write
+$\langle f\rangle=\int_0^1 f$, $B(t)=\int_t^1 b$,
+$j=\langle h\rangle$, $r=\langle h^2\rangle$ and $\ell=\langle b\rangle$.
+If $\ell\ge0.61$, $j\le1.85$, $0\le x\le \bar D$ and
+$0\le\alpha\le1-x/\bar D$, then
+\[
+ \frac{j(j-1)}{1+x}
+ \le 2\langle h^2B\rangle-
+ \frac{1+2xr+\alpha xj(j-1)/(\ell(1+x))}{1+xj}\,\langle hB\rangle .
+\]
+Match the mean $j$ with that of $\exp(k(1-t))$, $k\ge0$. A
+single-crossing comparison bounds $r$ below by the matched second
+moment. Reflection of a triangular integral gives
+$2\langle h^2B\rangle\ge j^2$. Integrating the two-point growth
+inequality gives
+$j\langle h^2B\rangle-r\langle hB\rangle\ge(r-j^2)/\bar D$.
+Let $e$ denote the coefficient of $\langle hB\rangle$ in the
+subtraction. We have $ej\le2r$ since $r\ge j^2$ and
+$1+j(j-1)/0.61\le2j$ on $[1,1.85]$. After using the covariance
+bound to eliminate $\langle hB\rangle$, the coefficient of
+$\langle h^2B\rangle$ is therefore nonnegative. Substituting its
+lower bound $j^2/2$ leaves $j^2-eL$, where
+$L=(j^3/2-(r-j^2)/\bar D)/r$. Clearing denominators gives the test
+\[
+ \left((1+x)(1+2xr)+\frac{\alpha xj(j-1)}{\ell}\right)L
+ \le j(1+xj)^2 .
+\]
+On a cell starting at $k_0$, let $a\le j\le b$ be Taylor bounds
+on the matched mean. Its second moment is $j(1+kj/2)$, so
+$r\ge t=a(1+k_0a/2)$. For $A,B\ge0$ the product $(A+Br)L$
+increases with $j$ and decreases with $r$, as is seen by writing
+$L=(j^3/2+j^2/\bar D)/r-1/\bar D$. Replace $(j,r)$ there by $(b,t)$.
+In the resulting nonnegative multiple of the penalty use
+\[
+ \frac{\alpha xj(j-1)}{\ell}
+ \le\frac{b(b-1)x-a(a-1)x^2/\bar D}{0.61}.
+\]
+Bound the right side of the test below by $a(1+ax)^2$.
+This leaves a quadratic in $x$ on each of 9,225 intervals of width
+$1/8192$ in $k$.
+
+\paragraph{Normalized moments.}
+For the actual speed $g$ fix $0\le p\le1$, $0<w\le1$ and a starting
+survival $a\ge7/25$. Write $s(z)=a+pT(z)$, $u(z)=\int_0^z1/s$,
+$l=u^{-1}(w)$ and $r=s(l)\le1$. The crossing is unique since
+$s(z)\le a+p\bar D z$ and thus $u$ diverges. Write $z(y)=u^{-1}(wy)$,
+$b(y)=s(z(y))/r$ and $h=1/b$. In the increment comparison the
+second moment denoted there by $r$ will now be denoted by $m_2$.
+Then
+\[
+ z(y)=wr\int_0^y b,\qquad f(y)=(\log b)'(y)=pw\,g(z(y)).
+\]
+The rate $f$ is nonincreasing and lies in $[0,\bar D]$, so $h$ is log-convex
+and the growth condition holds. To obtain the moment bounds, observe
+that $zg(z)$ is nondecreasing. Indeed balance and the tangent of $H$
+at $z$ give
+\[
+ -zg'_+(z)/g(z)=zg(z)\sum_i\lambda_i/s_i
+ \le g(z)(1-H(z))=1-g(z)(1-c)/c .
+\]
+Consequently $f(y)\le g(v)$ whenever $0\le v\le r\int_0^y b$,
+since $z(y)\ge wv$ and $wg(wv)\le g(v)$.
+
+Here are the finite tests for $\ell=\langle b\rangle\ge0.61$ and
+$j=\langle h\rangle\le1.85$. Enclose $k=\log(r/a)\le\log(25/7)$
+in $[0,138/128]$ or $[i/128,(i+1)/128]$ for $138\le i\le163$.
+For a block $[k_-,k_+]$ put $r_-=(7/25)e^{k_-}$.
+At $y_i=i/512$ initialize lower bounds $b_i$ by
+$e^{-k_+(1-y_i)}$, using the chord of $\log b$. Given such bounds,
+use the update
+\[
+ v_i=\frac{r_-}{512}\sum_{j<i} b_j,\qquad
+ b_i^{\rm new}=\max\left(b_i,
+ \exp\left(-\frac1{512}\sum_{j=i}^{511}U(v_j)\right)\right).
+\]
+Indeed $v_i\le r\int_0^{y_i}b$ and the decreasing rate integrates
+to $-\log b(y_i)$ on the suffix. Rounding coordinates and lower
+bounds down and speed bounds up preserves the comparison.
+Each block certifies a finite sequence ending with
+$\sum_{i<512} b_i\ge512\cdot0.61$ and
+$\sum_{i<512}1/b_i\le512\cdot1.85$. Monotonicity gives both integral
+bounds by the left sums.
+
+A slice $s=(G,p,l)$ has $0\le p\le1$, $0<l\le1$ and
+$a=1-pT_G(l)>0$. For a continuous weight $F$ write
+\[
+ h(z)=\frac1{a+pT_G(z)},\quad w=\int_0^l h,\quad R=(1-p)w,\quad
+ \gamma=pG(l),\quad J=\int_0^l h^2,\quad
+ M_F=\int_0^l h(z)^2\int_z^l F(y)\,dy\,dz .
+\]
+Here $l$ is the crossing coordinate, since survival at $l$ equals one.
+Set
+\[
+ \beta_s(v)=\frac{1/w+v}{1+vJ},\qquad
+ Q_s(F;v)=\int_0^l F-\beta_s(v)M_F,\qquad Q_s(F)=Q_s(F;\gamma).
+\]
+At a fixed score, $Q_s(F)$ is the marginal payment divided by the score.
+The subtraction accounts for the dependence of the crossing on the
+prior mass.
+
+\subsection{The certificate and the cost of missing speed}
+
+Call $W$ a tariff if it is continuous, nonnegative on $[0,1]$ and
+$z^2W(z)\le2\int_0^z tW(t)\,dt$ there. Put
+$\delta=22158113379/10^{12}$. A plan consists of a speed $G$ as above,
+a continuous cost $F$ nonincreasing on $[0,1]$ and a tariff $W$, with
+\[
+ G=U,\quad F=WG\quad\text{on }[0,1],\qquad
+ T_G(1)-1\le\delta,\qquad T_G(1/32)<1 .
+\]
+The budget $\delta$ bounds the speed that could be missing if the
+actual clock took at least one unit of time. In the certified plan
+$G_0,F_0$ are the two nominal piecewise linear curves on the 32
+intervals, and $W_0=F_0/G_0$. Write
+$\mathcal A(F,W)=c^{-1}\int_0^1 F-\int_0^1 W$.
+
+\paragraph{Nominal plan.}\label{lem:cal-plan}
+$(G_0,F_0,W_0)$ is a plan.
+The knots give $G_0=U$, monotonicity and both time bounds.
+On each interval the tariff is a ratio of affine functions, so the
+weighted prefix check applies.
+
+\paragraph{Availability.}\label{lem:cal-available}
+$\mathcal A(F_0,W_0)\ge532225503081/10^{12}$.
+Integrate the cost exactly. For the ratio, use midpoint or trapezoid bounds according to the
+direction of variation on each of 128 panels.
+
+For each deficit band $I_i=(i/128,(i+1)/128]$, $0\le i<128$, the
+certificate supplies a polygonal price $P_i$ on rank. A book with
+bound $B_*$ means that all these functions are continuous, nonnegative
+on $[0,1]$, and each has integral at most $B_*$ on $[0,1]$.
+
+\paragraph{Column prices.}\label{lem:cal-prices}
+The certified prices form a book with $B_*=532200408201/10^{12}$.
+The vertex checks give increasing abscissae from zero to one and
+nonnegative ordinates. Summing trapezoid areas gives the bound for each column.
+
+The mesh tests an affine price against the nominal charge. The following
+formula specifies the curvature used between vertices. Subscripts $1,2$
+denote first and second derivatives along a family of slices. Write
+$M=M_{F_0}$, $A=1/w+\gamma$, $B=1+\gamma J$, $X=M/B$ and
+$Y=AM/B$.
+
+\paragraph{Directional curvature.}\label{lem:cal-curvature}
+At a valid slice suppose $w,J,M,\gamma,R$ and $F_*=\int_0^l F_0$
+have first derivatives there, are differentiable nearby and have
+second derivatives there, with $\gamma_2=0$. For every slope $\sigma$,
+$Q_s(F_0)-\sigma R$ has the same differentiability properties and
+its second derivative is
+\[
+ (F_*)_2+
+ \frac{A B_2 X-A_2 M-2A_1 M_1-A M_2+2B_1Y_1}{B}
+ -\sigma R_2 .
+\]
+Differentiate $BY=AM$ twice, using $w>0$ and $B>0$ at the slice.
+The $B_2$ term multiplies $Y=AX$, whereas $A_2$ multiplies $M$.
+Subtract the resulting derivative of $Y$ from that of $F_*-\sigma R$.
+
+To specify exactly what the mesh certifies, compare a nominal slice
+$s=(G,p,l)$ with a second slice $t=(g,p,l')$ of the same score. Assume
+$c\le g\le G$ on $[0,1]$ and $\int_0^1 d\le\delta$ for $d=G-g$.
+All unmarked moments below refer to $s$. For offsets $u,e$ put
+\[
+ D_{u,e}(x)=2h(x)^3\left(\int_x^l F-u\right)-e h(x)^2,\qquad
+ Z_{u,e}=\int_0^l D_{u,e}(x)\,p\int_x^l d(y)\,dy\,dx .
+\]
+Write $j(x)=\int_0^x h^2$. A pair passes the column tests if there exist
+$u,e$ such that
+\[
+ Q_t(F;\gamma)\le Q_s(F)+\beta_t(\gamma)Z_{u,e}
+\]
+and for each $i$ there exists $f_i\ge0$ with
+$Q_s(F)+\delta f_i\le P_i(R)$. On $I_i$ the same $f_i$ must bound
+each of the following expressions wherever its condition holds.
+\begingroup\tabledisplay
+\[
+\begin{array}{ll}
+ x<l &
+ W(x)(c^{-1}-1)+\beta_t(\gamma)
+       \bigl(W(x)j(x)+p\int_0^xD_{u,e}(y)\,dy\bigr),\\[2pt]
+ l<x<l' & W(x)\bigl(c^{-1}+(J-w)/(w(1+\gamma J))\bigr),\\[2pt]
+ l'<x & W(x)/c .
+\end{array}
+\]
+\endgroup
+This keeps the contribution between the two crossings.
+
+\paragraph{Coverage.}\label{lem:cal-menu}
+The nominal curves and prices satisfy both of the following tests.
+For every $R\in[0,1]$ and $i<128$ there is an $f\ge0$ bounding
+$W_0/c$ on $I_i$ such that
+\[
+ F_0(0)\frac{1/32}{1-T_{G_0}(1/32)}+\delta f\le P_i(R).
+\]
+Every pair of slices as above with $G=G_0$, $w\le1$ and $l>1/32$
+passes the column tests for $F_0,W_0,P$.
+On the short interval use the two endpoint values of the ratio in
+each band and the initial price bound. For the second test, locate
+$(l,p)$ on the $64\times64$ uniform grid. The short interval accounts
+for the first two rows. In each remaining row, a lower bound on the
+score excludes the unused end of the row. On retained rectangles the
+four corner enclosures and the two directional curvature bounds control
+the price relative to an affine line. Bounds on the three expressions
+above then certify every deficit column. The grid resolves the crossing
+and prior mass, whereas the 128 columns resolve the location of the
+missing speed.
+
+\paragraph{One-stage bound.}\label{lem:cal-bill}
+Let $(G,F,W)$ be any plan. Suppose a priority schedule has
+$\int_0^1g\ge1$. If the two coverage tests hold for this plan and
+prices $P$, and $P$ is a book with bound $B_*$, then
+$\mathcal A(F,W)\le B_*$.
+By the speed envelope, $d=G-g\ge0$ on $[0,1]$, and
+$\int_0^1d\le T_G(1)-1\le\delta$. Give column $i$ weight
+$\delta^{-1}\int_{I_i} d$ and put the remaining weight on column zero.
+The resulting price $\bar P$ integrates to at most $B_*$.
+
+For every $0<p<1$ and $0<w\le1$ compare the two slices ending at
+survival one and score $w$. The short-interval test or the column tests,
+integrated against $d$, give
+\[
+ Q_t(Wg)+b_*\le\bar P((1-p)w),\qquad
+ b_*=\int_0^1 Wd/c .
+\]
+To see why the three fees suffice, write $l_s=l$, $l_t=l'$ and
+$j_v(x)=\int_0^x h_v^2$ for $v=s,t$ up to its crossing.
+At fixed terminal coordinate the faster speed gives smaller survival
+when integrating backwards, hence a larger score. Thus $l_s\le l_t$,
+and $\gamma_s=pG(l_s)\ge pg(l_t)=\gamma_t$. Since $h_t\ge1$,
+$J_t\ge w$ and $\beta_t(v)$ is nonincreasing in $v$. Consequently,
+by reversing the integrals in $M_{Wd}$ and using $Wg=F-Wd$,
+\[
+ \begin{aligned}
+ Q_t(Wg;\gamma_t)&\le Q_t(Wg;\gamma_s)\\
+ &=Q_t(F;\gamma_s)-
+ \int_0^{l_t} W(x)d(x)\bigl(1-\beta_t(\gamma_s)j_t(x)\bigr)\,dx .
+ \end{aligned}
+\]
+
+Extend both reciprocal survivals by zero past their crossings.
+On the common prefix $1/h_s-1/h_t$ is nondecreasing, with derivative
+$p(G-g)$. Thus $h_s-h_t$ can change sign only from positive to negative,
+and its integral is zero by equality of scores. Multiplying by the
+nonincreasing nonnegative sum $h_s+h_t$ leaves every prefix integral
+nonnegative. Hence $j_t\le j_s$ on the common prefix and $J_t\le J_s$.
+
+Now insert the mesh bound on $Q_t(F;\gamma_s)$ and add $b_*$.
+On $[0,l_s]$ reverse the integrals in $Z_{u,e}$ to get the coefficient
+$p\int_0^x D_{u,e}$ of $d(x)$. Together with $j_t\le j_s$ this gives
+the first fee. On $(l_s,l_t)$ use
+\[
+ \beta_t(\gamma_s)j_t(x)\le\beta_t(\gamma_s)J_t
+ \le\beta_s(\gamma_s)J_s
+ =1+\frac{J_s-w}{w(1+\gamma_s J_s)},
+\]
+which gives the second. Beyond $l_t$ only $W/c$ from $b_*$ remains.
+Thus the excess over $Q_s(F)$ is at most $\sum_i f_i\int_{I_i}d$.
+Averaging the column tests with the specified weights proves the
+claim, since the unused weight contributes a nonnegative allowance.
+The weight $Wg$ is a tariff since $g$ is nonincreasing.
+
+\paragraph{From marginal to total cost.}
+Write $C_0=Wg$ and $\mathcal K(y)=\int_0^y\bar P$. Fix $r,w\in(0,1]$.
+For each mass $p$ choose $a$ so that $s(l)=r$ when $u(l)=w$,
+using the notation of the normalized moments. This determines $a$
+uniquely. Increasing $a$ strictly increases the terminal level, and
+as $a\downarrow0$ it tends to zero since $s(l)\le ae^{p\bar D w}$
+by integrating the log rate. The crossing and terminal level are
+continuous by strict increase of $u$ and continuity of its integrand.
+We have $l\le w$ and $a$ is nonincreasing in $p$, since increasing
+$p$ at fixed $a$ raises the survival and delays the crossing.
+Define the payment
+\[
+ D(p,r,w)=p\int_0^1 C_0(z)
+ \left(w-\int_0^z\frac{dy}{a+pT(y)}\right)_+dz .
+\]
+We prove that for $0\le p\le q\le1$ and starting level at
+$q$ at least $7/25$,
+\[
+ D(q,r,w)-D(p,r,w)+b_*(q-p)w
+ \le\mathcal K((1-p)w)-\mathcal K((1-q)w).
+\]
+
+\emph{Differentiate at fixed terminal survival and score.}
+Set $J(z)=\int_0^z s^{-2}$, $J=J(l)$, $\gamma=pg(l)$ and
+$T_* =r(1+\gamma w)/(1+\gamma rJ)$.
+Differentiating $s(l)=r$ and $u(l)=w$ gives
+$a_p+T(l)+\gamma l_p=0$ and
+$l_p/r=a_pJ+\int_0^l T s^{-2}$. The determinant is nonzero
+since $1+\gamma rJ>0$. As $p\int_0^l Ts^{-2}=w-aJ$, elimination
+gives $a-pa_p=T_*$. The integrand vanishes at the crossing.
+Using $p\int_0^z Ts^{-2}=u(z)-aJ(z)$ we get
+\[
+ \partial_pD=w\int_0^l C_0-T_*\int_0^l C_0(z)J(z)\,dz=:\mathcal M(a).
+\]
+At $r=1$ this is $wQ_t(C_0)$ by reversing the order of integration.
+
+\emph{Increase the endpoint to one.}
+Keep $p,w$ fixed and increase $a$ up to the level giving $r=1$.
+Write $J_3(z)=\int_0^z s^{-3}$, $x=\gamma w$,
+$\alpha=-lg'_+(l)/g(l)$ and
+\[
+ e=\frac{1+2xm_2+\alpha xj(j-1)/(\ell(1+x))}{1+xj}.
+\]
+The speed estimate above gives $0\le\alpha\le1-x/\bar D$.
+Here $l_a=rJ$ by differentiating $u(l)=w$, $r_a=1+\gamma rJ$, $J_a=l_a/r^2-2J_3(l)$ and
+$\gamma'_+=-\alpha\gamma l_a/l$ with respect to $a$.
+Substituting $l=wr\ell$, $J=wj/r$, $J_3(l)=wm_2/r^2$
+gives $T'_{*,+}=T_*e/r$. Thus with $R(z)=2J_3(z)-(e/r)J(z)$,
+\[
+ \mathcal M'_+(a)=C_0(l)rJ(w-T_*J)+T_*\int_0^l C_0 R .
+\]
+The change of variable $z=z(y)$ and the increment comparison give
+\[
+ \int_0^l R=\frac{w^2}{r}\bigl(2\langle h^2B\rangle-e\langle hB\rangle\bigr)
+ \ge\frac{w^2}{r}\frac{j(j-1)}{1+x}.
+\]
+Moreover $ej\le2m_2$ by $m_2\ge j^2$ and
+$1+j(j-1)/0.61\le2j$ on $[1,1.85]$. Hence $R(l)\ge0$.
+The derivative $R'=s^{-2}(2/s-e/r)$ decreases while positive,
+then stays nonpositive. Thus $R\ge0$ and $R(z)/z$ is nonincreasing.
+The tariff condition makes $2\int_0^z yC_0(y)\,dy/z^2$ nonincreasing
+and at least $C_0(l)$ for $z\le l$. Integrating against the decreasing
+ratio $R(z)/z$ by parts gives $\int_0^l C_0 R\ge C_0(l)\int_0^l R$.
+The lower bound just obtained cancels the boundary term exactly since
+$rJ(w-T_*J)=-T_*w^2j(j-1)/(r(1+x))$. Hence the continuous marginal
+is nondecreasing by the right derivative comparison. Now
+$\partial_p D+b_*w\le w\bar P((1-p)w)$ by the unit-endpoint bound.
+Integration in mass, with continuity at the endpoints, proves the
+payment inequality. At $w=0$ both sides vanish.
+
+\emph{Sum the corrections.}
+For label $i$ write $o(z)=A_i(T(z))/c$ and $s_i^*(z)=s_i(T(z))$.
+At an atom with score $w$ let $t=o^{-1}(w)$ and $r=s_i^*(t)$.
+Both the prior mass $p$ and the mass $q$ including the atom stay
+active up to $t$, because higher values have weakly larger scores. In particular,
+survival increases at rate at least $m$ in the original remaining
+time up to this exit.
+For either mass $m$,
+\[
+ s_i^*(y)-s_i^*(x)\ge m(T(y)-T(x))\qquad(0\le x\le y\le t).
+\]
+An arc started at $s_i^*(0)$ therefore reaches score $w$ by $t$
+with terminal level at most $r$. Thus the matched starting level is
+at least $s_i^*(0)\ge1-c=7/25$. Its crossing $l$ satisfies $l\ge t$,
+since if $l<t$ the matched survival dominates the actual one up to
+$l$ by the displayed inequality, giving $u(l)\le o(l)<w$.
+The difference of matched and actual survival is nonincreasing
+up to $t$. Thus $u-o$ first decreases and then increases, with
+$u(0)=o(0)$ and $u(t)\le o(t)$. In particular the correction
+\[
+ E_m(t,z)=(o(t)-u(z))_+-(o(t)-o(z))_+
+\]
+is nonnegative.
+
+For fixed $m,z$ this correction increases weakly with $t$ while $m$
+stays active. Indeed for an earlier exit $t_0$ let $d=l_0-t_0\ge0$
+be its crossing delay. On $[t_0,t]$ the earlier arc evaluated at
+$y+d$ has survival at most $s_i^*(y)$ by concavity of $T$ and the
+displayed inequality. Its score therefore reaches $o(t)$ by $t+d$
+at survival at most $s_i^*(t)$. Matching the later endpoint can
+only raise the starting level and decrease $u(z)$. This increases
+the correction, since for $z\le t$ we have $u(z)\le o(z)$,
+and for $z>t$ the subtracted positive part is zero.
+
+Before weighting by $C_0$, the payment difference for the atom is
+\[
+ (q-p)(w-o(z))_+ +qE_q(t,z)-pE_p(t,z).
+\]
+Order atoms by decreasing value. The outgoing $q$ is the next $p$,
+and exit times decrease weakly. Each positive correction covers the
+next subtraction, and the initial prior mass is zero.
+Integrate, sum over labels and use the disjoint rank interiors and
+$\sum_i\E W_i(X_i)=1$ to obtain
+\[
+ \int_0^1 WgH+b_*\le\int_0^1\bar P\le B_* .
+\]
+Finally $g(1-cH)=c$ and $F=WG$ identify the left side with
+$\mathcal A(F,W)$.
+
+\paragraph{Time saved.}\label{lem:cal-fits}
+Every priority schedule at scale $c$ satisfies $\int_0^1g<1$.
+If the integral were at least one,
+the availability estimate, the column prices and the one-stage
+bound would give
+\[
+ 532225503081/10^{12}\le\mathcal A(F_0,W_0)
+ \le532200408201/10^{12}.
+\]
+The contradiction has slack
+$25094880/10^{12}=2.509488\times10^{-5}$.
+
+\paragraph{Feasibility.}\label{lem:cal-feasible}
+Every priority schedule at scale $c$ satisfies $K(1)\ge c$.
+By the integral formula and the strict time bound, $T(1)<1$.
+Hence $K(1)\ge K(T(1))=c$.
+
+\begin{lemma}[A single table]\label{lem:cal-table}
+For every finite-support instance there exists a first-eligible table
+whose expected reward is at least $(720/1000)\PRO$.
+\end{lemma}
+\begin{proof}
+The empty instance uses the always-reject table. Otherwise take the
+priority schedule. Since $A_i\ge K$, the clock bound places
+all durations in $[0,1]$. Accept $(i,v)$ at dates at least $1-x_i(v)$.
+The conditional selection probability is $A_i(x_i(v))=cW_i(v)$, so
+the priority identity gives payment $c\PRO$. The date-to-position
+comparison supplies a single table with at least this payment.
+\end{proof}
+
+\begingroup
+\small\raggedright
+\paragraph{Calibration proof index.}
+Within \texttt{ProphetSeparation}, the clock identities and envelope
+are \lean{Calibration.priority\_pay}, \lean{Calibration.time\_eq\_integral}
+and \lean{Calibration.speed\_le\_upper}. The scalar tests in
+\texttt{Calibration/Scalar.lean} and \texttt{Checked.lean} feed
+\lean{Calibration.Moment.Envelope.increment}.
+The plan and its two budgets are
+\lean{Calibration.Grid.nominal\_plan},
+\lean{Calibration.Grid.availability\_lower} and
+\lean{Calibration.Grid.prices\_book}.
+For curvature and coverage see
+\lean{Calibration.Slice.Direction.formula} and \lean{Calibration.Grid.menu}.
+The three fees in \texttt{PrefixBound.lean}, \texttt{Signed.lean} and
+\texttt{Invoice.lean} enter \lean{Calibration.Plan.bound}.
+The last steps are \lean{Calibration.integral\_speed\_lt\_one},
+\lean{Calibration.fits}, \lean{Calibration.table\_of\_time} and
+\lean{calibrated\_first}.
+\par\endgroup

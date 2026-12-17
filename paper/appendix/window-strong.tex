@@ -1,0 +1,916 @@
+\section{The uniform separation
+\texorpdfstring{$\cfirst+10^{-11}\le C$}{c-first + 10 to the power -11 is at most C}}
+\label{app:window-strong}
+
+The proof works by contradiction on a finite-support instance. Capping
+the offers turns the excess above the cap into a reward for waiting.
+There are then two ways to contradict tightness. Small winning shares
+make a clock with scale $0.7224$ feasible. A large share forces a
+first-eligible rule to incur too much regret on histories that differ
+in the status of one label. Table~\ref{tab:lean} maps the proof steps,
+including those given here in outline, to their kernel-checked Lean declarations.
+
+Our time variable $h$ is the remaining horizon except in the share-cap
+clock, where $h$ is normalized mass, $K$ integrates survival and $H_j$
+is an integer height. In the waiting estimate $H$ is the total horizon.
+The budget coefficient $K_0$ is fixed. Subscripts distinguish a subset
+bound $D_S$, a clock cost $D_h(r,k,x)$ and the missed selection mass
+$D_b$ of rule $b$. In the two histories $D(t)$ is the rejection probability of
+a single label.
+
+\subsection{The capped game}
+
+Write $N$ for the set of labels, $S-i=S\setminus\{i\}$ and $B_S$ for
+the ordinary Bellman value, so $B_N=\OPT$. For waiting rate $d$ and
+remaining horizon $h$, let $V_S^d(h)=G_S^d(h)+dh$, where
+$G_\varnothing^d=0$ and, for $k=|S|>0$,
+\[
+ G_S^d(h)=\sum_{i\in S}\int_0^1 z^{k-1}
+ \E\max\{X_i-dhz,G_{S-i}^d(hz)\}\,dz .
+\]
+The remaining fraction at the first arrival has density $z^{k-1}$
+per label. The net value subtracts the full expiry payment $dh$.
+A date rule $a$ earns its ordinary prize payment plus
+$d\,\mathrm{wait}(a)$, with time counted up to acceptance or expiry.
+Write $R_a$ for $V_N^d(1)$ minus this payoff.
+
+At rate zero each date rule earns its ordinary payment, and
+$V_S^0(h)=B_S$ by induction on $k$ since integrating a constant
+against $z^{k-1}$ on $[0,1]$ divides it by $k$. Thus $V_N^0(1)=\OPT$.
+
+Hereafter omit the superscript when the rate is fixed. We use
+unnormalized waiting and reach probabilities. At calendar time $t$
+write $\mathcal W_S(t)$ for the mean further wait under the Bellman
+rule times $(1-t)^{|S|}$, and $\mathcal R_{i,S}(t)$ for the probability
+of reaching $i$ times the same volume. More precisely, both quantities
+are defined by the recursion
+\[
+ U_S(t)=\int_t^1\left(f_S(u)+\sum_{j\in S}
+ \Prob\{X_j<V_{S-j}(1-u)\}U_{S-j}(u)\right)du .
+\]
+The source is $(1-u)^{|S|}$ for waiting. For reach it is
+$(1-u)^{|S|-1}$ if $i\in S$ and zero otherwise. This convention
+includes the time to expiry with no labels left.
+
+Cristi and Zhang~\cite[p.~10, Lemmas~3.2--3.3]{czh} give a
+reach bound with an additional squared selection term. Their clipping
+lemma with prize weight one and duration weight zero gives the capping
+comparison below. We use the weaker reach bound to allow arbitrary
+nonnegative bonuses and a comparison function on subsets.
+
+\paragraph{Reach.}\label{lem:ws-reach}
+If $d\ge0$, $i\in S$ and $t\le1$, then
+$\mathcal W_S(t)\le(1-t)\mathcal R_{i,S}(t)$.
+Keeping $i$ pending raises the continuation thresholds for the other
+labels. Backward comparison in the recursion first gives
+$\mathcal W_{S-i}\le\mathcal R_{i,S}$. Now compare the derivatives of
+the two sides of the assertion. The product rule supplies the reach
+term that pays for the branch rejecting $i$. For every other branch
+use induction on the subset. Both sides vanish at expiry.
+
+\paragraph{Exchange.}\label{lem:ws-exchange}
+Let $d\ge0$, $b_i\ge0$, and suppose a function $D$ on subsets satisfies
+$D_\varnothing\ge0$ and, for every $U$,
+\[
+ \sum_{i\in U}\bigl(\E\max\{X_i,D_{U-i}\}+b_i\bigr)
+ \le |U|D_U .
+\]
+For $h>0$ and $dh\le\sum_{i\in S} b_i$, we have $V_S(h)\le D_S$.
+At $t=1-h$, add $\sum_{i\in S} b_i\mathcal R_{i,S}(t)-d\mathcal W_S(t)$
+to $h^{|S|}V_S(h)$. Induction comparing the corrected value to
+$h^{|S|}D_S$ uses the displayed recursion bound on each subset.
+The correction is nonnegative at the starting state by
+\hyperref[lem:ws-reach]{the reach estimate}. Only that state needs the cover of $dh$.
+
+\paragraph{Capping.}\label{lem:ws-cap}
+For any finite instance put $r=\OPT$, $Y_i=\min(X_i,r)$,
+$b_i=\E(X_i-r)_+$ and $b=\sum_i b_i$.
+The waiting value of the capped laws at rate $b$ satisfies
+$V_N^b(1;Y)\le\OPT$.
+Apply \hyperref[lem:ws-exchange]{the exchange inequality} to $Y$ with $D_S=B_S$ from the
+original laws. Since $B_{S-i}\le r$,
+$\max(X_i,B_{S-i})=\max(Y_i,B_{S-i})+(X_i-r)_+$.
+Thus the recursion bound holds with equality.
+
+Write $\mathrm{TightAt}(I,\varepsilon)$ for
+$\PRO(I)=1$ and $\OPT(I)\le\cfirst+\varepsilon$.
+The hypothesis $\mathrm{WaitTight}(I,d,\varepsilon)$ for the
+waiting game requires the following five conditions.
+\[
+\begin{gathered}
+ \PRO(I)+d=1,\qquad d\ge0.277,\qquad
+ x\le0.723\quad\text{for every supported type }(i,x),\\
+ V_N^d(1)\le\cfirst+\varepsilon,\qquad V_N^d(1)<0.7223 .
+\end{gathered}
+\]
+Let $\eta=10^{-11}$.
+
+\begin{lemma}[Normalization]\label{lem:ws-normalize}
+If $n>0$, $\varepsilon\le\eta$ and $\mathrm{TightAt}(I,\varepsilon)$,
+there exist an instance $J$ on $n$ labels and a rate $d$ with
+$\mathrm{WaitTight}(J,d,\varepsilon)$.
+\end{lemma}
+\begin{proof}
+Use \hyperref[lem:ws-cap]{the capping argument}. The lost maximum is at most the sum of the
+excesses, so $D=\E\max_iY_i+b\ge1$. Scale $Y$ and $b$ by $D^{-1}$.
+The scaled value is at most $r$. Theorem~\ref{thm:wall} gives
+$r\le\cfirst+\eta\le\FirstUpper+\eta<0.7223$. Each scaled offer and
+the scaled prophet are at most $r$. Rounding outwards gives the
+support cap $0.723$ and the drift floor $0.277$.
+\end{proof}
+
+\subsection{Credits, regret and the choice of a rule}
+
+Use elapsed dates $t$. Write $\gone_i^a(t)$ for the probability that
+label $i$ has arrived and been rejected by rule $a$ when tested alone,
+$s_i^a(t)=1-t+\gone_i^a(t)$ and $\stock_U^a(t)=\prod_{i\in U}s_i^a(t)$.
+The weight of a pending set $S\subseteq U$ is
+\[
+ m_U^a(S,t)=(1-t)^{|S|}\prod_{j\in U\setminus S}\gone_j^a(t).
+\]
+Indeed, on the event of no acceptance before $t$, each label is
+either still pending or has failed its own test. For a fixed
+first-eligible date rule these events depend only on that label's
+date, value and private coin. Their weights multiply. In particular
+$\sum_S m_U^a(S,t)=\stock_U^a(t)$ and, conditional on survival,
+the pending indicators are independent. Condition on the choice of
+rule before making this calculation for a mixture.
+
+Let $L_U^a(t)$ be the mean of $V_S(1-t)$ with these weights divided
+by $\stock_U^a(t)$. Write $P_{U,j}^a(t)$ for the same mean with
+$V_{S\cup\{j\}}(1-t)$ in place of $V_S(1-t)$. These quotients are
+used at $t<1$. The conditional probability of a pending label $i$
+is $\pi_i^a(t)=(1-t)/s_i^a(t)$.
+
+For acceptance probability $p=a_i(x,t)$ define the instantaneous
+loss against continuation $v$ by
+$\lambda(x,p,v)=\max(x,v)-px-(1-p)v$. The charge at a type is
+\[
+ Q_i^a(x)=\int_0^1 \sum_{S\subseteq N-i}
+   m_{N-i}^a(S,t)\lambda(x,a_i(x,t),V_S(1-t))\,dt .
+\]
+Let $\Delta_U^a(t)$ denote the sum of $m_U^a(S,t)V_S(1-t)$ over $S$
+minus the expected future prize and waiting payment of the rule on
+$U$, weighted by survival to $t$.
+
+\paragraph{Charge identity.}\label{lem:ws-charge}
+For any date rule, $\sum_i\E Q_i^a(X_i)=R_a$.
+\begin{proof}
+Denote the integrand defining $Q_i^a(x)$, with $N$ replaced by
+$U\ni i$, by $\ell_{i,U}^a(x,t)$. Write $h=1-t$, $v_S=V_S(h)$,
+$J_S=h^{|S|}v_S$ and $g_S=\prod_{i\in U\setminus S}\gone_i^a(t)$.
+Substitution of $y=hz$ in the recursion gives, for $k=|S|>0$,
+\[
+ J_S=\frac{dh^{k+1}}{k+1}
+     +\sum_{i\in S}\int_0^h y^{k-1}\E\max\{X_i,V_{S-i}(y)\}\,dy .
+\]
+For $S=\varnothing$ only $dh$ remains. All these functions are
+absolutely continuous, as are the rejection masses with derivatives
+$\E[1-a_i(X_i,t)]$ almost everywhere. In the negative derivative
+of $O_U=\sum_{S\subseteq U}g_SJ_S$, pair the derivative of the
+$i$th rejection factor in $g_S$ with the $i$th arrival term
+from $-J'_{S\cup\{i\}}$. Indeed, with $i\notin S$ both terms
+have factor $h^{|S|}\prod_{j\in U\setminus(S\cup\{i\})}\gone_j^a(t)
+=m_{U-i}^a(S,t)$. The arrival supplies the optimal choice and
+the differentiated rejection subtracts the continuation on a pass.
+The derivative of the waiting term contributes $dh^{|S|}$ before
+multiplication by $g_S$. Summing gives
+\[
+ -O_U'=d\stock_U^a+
+ \sum_{i\in U}\sum_{S\subseteq U-i}m_{U-i}^a(S,t)
+ \E\bigl[\max\{X_i,v_S\}-(1-a_i(X_i,t))v_S\bigr].
+\]
+The rule's remaining income is the integral from $t$ to $1$ of
+$d\stock_U^a+\sum_{i\in U}\stock_{U-i}^a\E[X_i a_i(X_i,t)]$,
+by independence and unit arrival densities. In each prize term expand
+$\stock_{U-i}^a$ as $\sum_S m_{U-i}^a(S,t)$. Subtracting the income
+density cancels the waiting term and leaves, for each pending set,
+the maximum less the convex combination of taking and passing,
+exactly $\lambda(X_i,a_i(X_i,t),v_S)$.
+At expiry $O_U=0$, since every nonempty set has zero weight and
+$v_\varnothing=0$. Thus
+\[
+ \Delta_U^a(t)=\int_t^1\sum_{i\in U}\E\ell_{i,U}^a(X_i,u)\,du .
+\]
+In particular the gap is nonnegative and nonincreasing.
+At $t=0$ only $S=U$ has positive weight, so $\Delta_N^a(0)=R_a$.
+\end{proof}
+
+Put $\beta=\cfirst-10^{-13}$ and
+$\rho=\eta+10^{-13}=1.01\times10^{-11}$. Thus
+$0.7199<\beta<0.7223$ by the first-eligible bounds. For a selector
+with scores $W_i(x)$ call a finite mixture $\mu$ of date rules a
+credit mixture if
+\[
+ \E_\mu\mathrm{wait}(a)\ge\beta,\qquad
+ \E_\mu\mathrm{sel}_i^a(x)=\beta W_i(x)\quad\text{for all }i,x,\qquad
+ \E_\mu R_a\le\rho .
+\]
+Write $\bar Q_i(x)=\E_\mu Q_i^a(x)$.
+
+\paragraph{Credits in the waiting game.}\label{lem:ws-credits}
+Suppose $n>0$, $\mathrm{WaitTight}(I,d,\eta)$ and
+$\sum_i\E[W_i(X_i)X_i]=\PRO(I)$. There exists a credit mixture
+for this selector.
+Apply the date credit theorem at $\beta<\cfirst$. Exact selection
+gives mean prize $\beta\PRO$, and the time payment contributes at
+least $\beta d$. Their sum is at least $\beta$ by normalization.
+Subtract from $V_N(1)\le\cfirst+\eta$.
+
+Call $(a,F)$ a seed if
+\[
+ 0.222<F\le0.5,\qquad F\le\stock_N^a(1),\qquad
+ R_a\le K_0F^5,\qquad K_0=6.12\times10^{-9}.
+\]
+
+\begin{lemma}[Fifth-power budget]\label{lem:ws-seed}
+Every credit mixture implies the existence of a seed $(a,F)$.
+\end{lemma}
+\begin{proof}
+Mean expiry is $1-\beta>0.2777$. Thus some rule satisfies
+$R_a<\rho(5\stock_N^a(1)/0.2777-4)$. Set
+$F=\min(\stock_N^a(1),0.5)$. Positivity forces $F>0.222$.
+Below the truncation use $5z-4\le z^5$ for $z\ge0$, with
+$z=\stock_N^a(1)/0.2777$. Above it use $\stock_N^a(1)\le1$.
+The constant $K_0$ covers both bounds.
+\end{proof}
+
+\subsection{A clock under the share cap}
+
+A ranked selector maximizes $(X_i,i)$ lexicographically. Write
+$p_i=\E W_i(X_i)$ for the full winning share. The test cap
+$b_0=0.18$ is on $p_i$, before any restriction on values. Choose
+$c_*=0.7224$, just above the waiting barrier. For residual mass $r$
+and normalized clock $h$ put
+\[
+ e(r,x)=\frac{x}{r(1-0.36x)},\qquad
+ D_h(r,k,x)=r-kb_0-x+
+ h\left(e(r,x)+\sum_{u=0}^{k-1}e(r-x-ub_0,b_0)\right).
+\]
+Use $e(0,0)=0$. Let $\phi_h(r)$ be the infimum of $D_h(r,k,x)$
+over $k\in\mathbb N$, $0\le x\le b_0$ and $x+kb_0\le r$.
+This describes a partial step followed by full steps, with the
+remaining mass paid at unit cost.
+
+\paragraph{Prepending a step.}\label{lem:ws-prepend}
+Let $h\ge0$, $r\le1$, $a,b\in[0,b_0]$ and
+$b+kb_0\le r-a$ for an integer $k\ge0$. There are an integer $l\ge0$
+and $x\in[0,b_0]$ with $x+lb_0\le r$ and
+\[
+ D_h(r,l,x)\le h e(r,a)+D_h(r-a,k,b).
+\]
+Compress the two leading steps. If $a+b\le b_0$ use one step
+$a+b$. Otherwise use $a+b-b_0$ followed by $b_0$. In each case
+the pair inequality follows by clearing denominators, using
+$r\le1$ and the bounds on both steps.
+
+Let $M=10^8$ be the denominator of the certificate, $H_j$ its integer
+height at $h=j/64$ and $u_j=H_j/M$. Define
+$B_0'=0$ and $B_{j+1}'=B_j'+H_j+H_{j+1}$.
+
+\paragraph{Affine tests.}\label{lem:ws-cert}
+For integers $0\le j\le64$, $0\le k\le5$, and
+$0\le x\le b_0$ with $x+kb_0\le1$,
+\[
+ c_*\le u_j\bigl(1-c_*+c_*D_{j/64}(1,k,x)\bigr).
+\]
+The coefficient of $h$ in $D_h(1,k,x)$ is a sum of convex rational
+functions of $x$. Clearing positive denominators proves the tangent
+lower bound for each summand. For fixed $k$, use the tangents at the
+ends and midpoint of $[0,\min(b_0,1-kb_0)]$. Two rounded tangent
+crossings together with these three points give four subintervals.
+This gives the 30 affine evaluation positions, five for each of six
+block counts. The certificate checks both endpoints of each subinterval
+with its own tangent at every clock knot. Thus both adjacent tests
+hold at a rounded crossing, without assuming exact coincidence.
+Affine interpolation proves the claim throughout the subinterval.
+
+\paragraph{Knot bound.}\label{lem:ws-knot}
+For every integer $0\le j\le64$,
+$c_*\le u_j(1-c_*+c_*\phi_{j/64}(1))$.
+The test at $k=x=0$ gives $u_j>0$. Since $6b_0>1$, every feasible
+chain has $k\le5$. Rearrange \hyperref[lem:ws-cert]{the affine bounds} before taking
+the infimum.
+
+\paragraph{Clock time.}\label{lem:ws-time}
+For any schedule at scale $c_*$ with all selector shares at most
+$b_0$, and for every integer $0\le j\le64$, there exists $v\ge0$
+with $K(v)=c_*j/64$ and $v\le B_j'/(128M)$.
+Here $v$ is remaining time and $K$ integrates the joint survival $L$.
+At $K(v)=c_*h$, set
+\[
+ b_i=\E[W_i(X_i)\ind_{\{x_i(X_i)>v\}}],\quad
+ q_i=\Prob\{x_i(X_i)\le v\},\quad y_i=(1-q_i)A_i(v)/c_* .
+\]
+The schedule inequality gives $h(1-q_i)\le y_i(1-0.36b_i)$,
+using $0\le y_i\le b_i$ and $0.36\le c_*/2$.
+The share cap gives $b_i\le b_0$. Set $a_i=h/(1-0.36b_i)$ and
+$\ell_i=(a_i-y_i)_+$. For $b_i\le m\le1$, \hyperref[lem:ws-prepend]{step compression}
+gives $m z\le a_i b_i$ for $z=\phi_h(m)-\phi_h(m-b_i)$.
+If $\ell_i=0$ then $z\le y_i$ (also when $m=b_i=0$).
+Otherwise $0<\ell_i\le a_iq_i$, so for $m>b_i$,
+\[
+ z-y_i\le \ell_i-a_i\frac{m-b_i}{m}
+ \le \ell_i\left(1-\frac{m-b_i}{mq_i}\right)
+ \le \ell_i\log\frac{mq_i}{m-b_i}.
+\]
+Use the summation by parts in the proof of Lemma~\ref{lem:chain}
+with $\prod_{i\in J}q_i\le1-\sum_{i\in J}b_i$ and $\phi_h(r)\le r$.
+It gives $\phi_h(1)\le1-\sum_i b_i+\sum_i y_i$ even at $h=0$,
+where every slope vanishes.
+By balance and \hyperref[lem:ws-knot]{the knot bound}, $c_*/L(v)\le u_j$ at knot $j$.
+The survivals are positive, nondecreasing and concave, so $L$ is
+log-concave and $1/L$ is convex and nonincreasing. Since $K$ is
+increasing and convex, $v(h)=K^{-1}(c_*h)$ is concave. Thus
+$v'(h)=c_*/L(v(h))$ is convex. Integrating the chord over each
+knot interval bounds the time increment by $(u_j+u_{j+1})/128$.
+Sum from zero.
+
+\begin{lemma}[A large share]\label{lem:ws-heavy}
+For a ranked selector on any $\mathrm{WaitTight}(I,d,\varepsilon)$
+instance, some $p_i>0.18$.
+\end{lemma}
+\begin{proof}
+Otherwise take a schedule at scale $c_*$. The exact sum
+$B_{64}'=12798033195$ gives
+\[
+ \frac{B_{64}'}{128M}=\frac{12798033195}{12800000000}<1 .
+\]
+\hyperref[lem:ws-time]{The clock time estimate} gives $K(1)\ge c_*$. The windows fit and pay
+$c_*\PRO$ in prizes. Reflecting remaining time into elapsed time gives
+mean wait exactly $K(1)$. Thus the waiting payoff is at least
+$c_*(\PRO+d)=0.7224$, contradicting the strict $0.7223$ barrier.
+\end{proof}
+
+\subsection{Waiting for a positive time}
+
+The second clock measures how fast the continuation value falls.
+We first bound the total probability of offers close to their
+continuation thresholds.
+
+\paragraph{Shifted intensity.}\label{lem:ws-intensity}
+Under $\mathrm{WaitTight}(I,d,\varepsilon)$, if $h\in[0,1]$ and
+$dh\ge0.2$, then for every subset $S$,
+\[
+ \sum_{i\in S}\Prob\{X_i\ge V_{S-i}(h)-0.005\}<8 .
+\]
+If the sum were at least eight, wait for the first $0.6$ fraction
+of the horizon and then take the first qualifying offer, using the
+initial thresholds. The product bound gives expiry probability at most
+$1/20$, and each label is selected with probability at most $1/7$.
+For each deletion simulate the missing offer with an independent date
+and value and follow the original optimum. If it chooses the missing
+label, wait to expiry and earn $dh$. Thus the deletion loss is at most
+the expected excess of the stopping payoff over $dh$ on paths choosing
+that label. The events are disjoint and expiry has zero excess, so
+$\sum_{i\in S}(V_S(h)-V_{S-i}(h))\le V_S(h)-dh$.
+Thus the competing payoff is at least
+\[
+ 0.12+\tfrac{19}{20}(V_S(h)-0.005)-\tfrac17(V_S(h)-dh)>V_S(h),
+\]
+using $V_S(h)\le0.723$ and $dh\ge0.2$.
+
+\paragraph{Finite bins.}\label{lem:ws-bins}
+Under $\mathrm{WaitTight}(I,d,\varepsilon)$, let $0\le H\le1$ and
+$dH\ge0.25$. For each integer $0\le k\le25$ put
+\[
+ h_k=0.8H+kH/125,\qquad
+ w_k=\frac{23}{250}H\bigl(1-(23/25)^k\bigr).
+\]
+Then $h_k^{|S|}w_k\le\mathcal W_S(1-h_k)$ for every $S$.
+Start at $w_0=0$. Over a bin $[a,b]$ extend a lower bound $w$ by
+the line $w+m(h-a)$, multiplying by $h^{|S|}$. The backward comparison
+in the occupation recursion uses \hyperref[lem:ws-intensity]{the shifted intensity bound} since
+$da\ge0.8dH\ge0.2$. It suffices that
+$8(w+m(b-a))\le a(1-m)$. Taking $m=(23/25)^{k+1}$ gives the stated
+increment on width $H/125$ and satisfies this inequality since
+$8(23/250)H\le0.8H$. The 25 bins fill $[0.8H,H]$.
+
+\paragraph{Waiting floor.}\label{lem:ws-floor}
+Suppose $\mathrm{WaitTight}(I,d,\varepsilon)$, $H\in[0,1]$ and
+$dH\ge0.25$. Every subset $S$ then satisfies
+\[
+ H^{|S|}(0.0798H)\le\mathcal W_S(1-H).
+\]
+At $k=25$ the horizon is $H$ and
+$(23/250)(1-(23/25)^{25})\ge0.0798$.
+
+\paragraph{Early slope.}\label{lem:ws-slope}
+Under $\mathrm{WaitTight}(I,d,\varepsilon)$, for any date rule $a$,
+family $U$ and $0\le s\le t\le0.09$,
+\[
+ L_U^a(t)+0.022(t-s)\le L_U^a(s).
+\]
+At horizon $1-t$ increase the rate to $d(1-s)/(1-t)$. The waiting
+floor applies since $0.277(1-0.09)>0.25$. Using the original optimum
+at the increased rate gives a gain of at least $0.0798d(t-s)$,
+which covers $0.022(t-s)$. Rescale the horizon, then use monotonicity
+in the pending set and the decrease of each pending probability.
+
+\paragraph{Comparison of two rules.}\label{lem:ws-band}
+Under $\mathrm{WaitTight}(I,d,\varepsilon)$, for any $a,b,U$ and
+$t\in[0,0.05]$,
+\[
+ |L_U^a(t)-L_U^b(t)|\le15\sqrt{R_a+R_b}.
+\]
+Write $e=a\vee b$. For $u\le t$, multiply the density of
+acceptance by $1-u$ to restore the weight of the arriving label in
+each pending set. The shifted intensity bounds the contribution above
+the shifted thresholds by $8$. Below them, each acceptance costs at
+least $0.005$. The losses for $e$ are bounded by the sum for $a,b$
+since its rejection factors are smaller and each decision agrees with
+one of the rules. Thus, writing $\ell_b=\sum_i\E\ell_{i,N}^b(X_i,u)$
+and likewise for $a$, we have almost everywhere
+\[
+ 0.95\,(-(\stock_N^e)'(u))\le8+200(\ell_a+\ell_b).
+\]
+Integrating and using the charge identity gives
+$0.95(1-\stock_N^e(t))\le8t+200(R_a+R_b)$.
+For $R_a+R_b\le10^{-5}$ this gives survival at least
+$1-0.402/0.95>0.47$.
+Fix $(i,x)$ and let $f(u)=a_i(x,u)-b_i(x,u)$. For each pending set
+the two losses together are at least $|f(u)|$ times the distance
+from $x$ to its continuation value. Use the smaller weights of $e$
+and convexity to get at least $0.47|f(u)||x-L_{N-i}^e(u)|$.
+Take $z$ where the continuous decreasing price crosses $x$ on $[0,t]$,
+or the nearer endpoint in price if it never crosses. The early slope
+bounds the distance below by $0.022|u-z|$. For $m=\int_0^t |f|$,
+\[
+ \int_0^t |u-z||f(u)|\,du\ge m^2/2-
+ \int_{\mathbb R}(m/2-|u-z|)_+\,du=m^2/4
+\]
+since $|f|\le1$. Average over $X_i$ and use Jensen's inequality
+on the signed integral of $f$ to get
+\[
+ (0.47\cdot0.022/4)(s_i^a(t)-s_i^b(t))^2\le R_a+R_b .
+\]
+Here $\sqrt{4/(0.47\cdot0.022)}<19.7$.
+For larger regret use $|s_i^a-s_i^b|\le0.05$.
+Put $\lambda=(1-20.74\sqrt{R_a+R_b})_+$. Since $s_i^b\ge0.95$
+and $19.7/0.95<20.74$, we have
+\[
+ \pi_i^b(t)/\pi_i^a(t)=s_i^a(t)/s_i^b(t)\ge\lambda .
+\]
+Thus the product posterior under $b$ dominates that under $a$ with
+each pending label retained independently with probability $\lambda$.
+Indeed one uniform variable per label couples the two indicators in
+this order. Extra labels can always be ignored.
+
+The key is that deletion need only spare the \emph{chosen} label.
+Fix the original pending set $S$ and let $T$ be the thinned set.
+On $T$ simulate optimal play on $S$, filling in independent dates
+and values for $S\setminus T$ as time advances. Take the simulated
+choice if present. If it is missing, pass all real offers and wait
+to expiry. This is feasible with the original set fixed, and its
+payoff for each $T$ is bounded by the corresponding optimum.
+The full simulated play has the same law for every $T$. Conditional
+on that play, any chosen label survives with probability $\lambda$,
+and waiting lasts at least as long as in the simulation. Since $d\ge0$,
+\[
+ \E[V_T(1-t)\mid S]\ge\lambda V_S(1-t).
+\]
+Average over $S$ and apply the coupling to get
+$L_U^b(t)\ge\lambda L_U^a(t)$. Each live value is bounded by
+$V_N(1)<0.723$ by monotonicity in sets and horizons. Interchange
+$a,b$ and use $20.74\cdot0.723<15$ to finish.
+
+\paragraph{Early rejections.}\label{lem:ws-rejections}
+If $(a,F)$ is a seed under $\mathrm{WaitTight}(I,d,\varepsilon)$,
+then for every $i$ and $u\in[0,0.07]$,
+\[
+ u(F-0.02)-0.00000174\le(1+u)\gone_i^a(u).
+\]
+Compare acceptance before $u$ with rejection after $u+0.02$.
+Split at $L_{N-i}^a(u)-0.00022$, halfway across the guaranteed
+drop $0.022\cdot0.02$. An early acceptance below this split or a late
+rejection above it costs at least the corresponding mass times
+$0.00022F$. Integrate over values and use total rejection at least
+$F$. The error is bounded by $K_0(0.5)^4/0.00022\le0.00000174$.
+
+\subsection{Which rival offers to keep}
+
+Let $M_i=\E[W_i(X_i)^2]$. For a test $f$ on types put
+\[
+ \nu_j(f)=\sum_{i\ne j}\E[W_i(X_i)f(i,X_i)],\qquad
+ q_j=\nu_j(\ind_{\{W>0.97\}}).
+\]
+Thus these are winning masses, with the named label $j$ omitted.
+We abbreviate $\nu_j(\ind_{\{W\in E\}})$ to $\nu_j(W\in E)$.
+
+\paragraph{Low scores.}\label{lem:ws-low}
+For a ranked selector and $\gamma\ge0$, the total winning mass on
+positive-mass atoms of score strictly below $\gamma$ is at most $\gamma$.
+If there are any such atoms, take the greatest key among them.
+Whenever one of them wins, all rivals of that greatest key lie below
+it. This event has probability equal to the score of the key.
+
+\paragraph{High scores.}\label{lem:ws-high}
+For a ranked selector and $n>0$ there is a label $j$ with $q_j\le0.03$.
+Take the label of the least key with score above $0.97$, or any label
+if there is none. A high-score win by another label requires some
+rival to beat that key, an event of probability at most $0.03$.
+
+\begin{lemma}[Moderate rivals]\label{lem:ws-moderate}
+Assume $\mathrm{WaitTight}(I,d,\varepsilon)$ and a ranked selector.
+Every label $j$ with $q_j\le0.06$ satisfies
+$\nu_j(0.003\le W\le0.97)>0.005$.
+\end{lemma}
+\begin{proof}
+Accept label $j$ in a final interval of length $0.728-0.26q_j$.
+For each other label use the constant acceptance probability
+$W_i(x)\ind_{\{W_i(x)>0.97\}}$. The rival survival is at least
+$1-q_jt$. Multiplying by the survival of $j$ and integrating gives
+wait at least $0.72785$. The same estimates give prize at least
+\[
+ 0.728(1-q_j)\E X_j+0.72785\,\nu_j(x\ind_{\{W>0.97\}}).
+\]
+Indeed for $q=q_j$, $s=0.728-0.26q$ the two coefficients are bounded
+below by $s-q(s-s^2/2)$ and
+$1-s^2/2-q((1-s^2)/2+s^3/6)$, respectively, by integration.
+The first exceeds or equals $0.728(1-q)$ since $s-s^2/2\le0.468$.
+The second is concave in $q$ on $[0,0.06]$ by differentiation
+and exceeds $0.72785$ at both endpoints.
+
+Let $X=X_j$, $A=\E[X\ind_{\{j\text{ wins}\}}]$ and $M$ count
+rivals with score above $0.97$. Then $q\le\E M\le q/0.97$. Pointwise,
+\[
+ X\ind_{\{j\text{ wins}\}}+0.723\ind_{\{\text{high rival wins}\}}
+ \le X+(0.723-X)M .
+\]
+Use independence of $M,X$ and the bounds on $\E M$ to obtain
+$(1-q)\E X\ge A-0.723(0.03/0.97)q$. If the middle mass were at most
+$0.005$, the \hyperref[lem:ws-low]{low-score bound} would leave at most
+$0.008$ of rival winning mass uncounted. Using $\PRO+d=1$ and the
+support cap, the payoff including waiting would be at least
+\[
+ 0.72785(1-0.723\cdot0.008)
+ -0.728\cdot0.723\cdot0.03\cdot0.06/0.97>0.72266,
+\]
+contradicting the waiting barrier.
+\end{proof}
+
+Call $(j,m)$ a core if
+\[
+ 0.029\le m\le0.8,\qquad m\le M_j,\qquad
+ (m<0.8\ \Longrightarrow\ p_j^2\le m),\qquad q_j\le0.06 .
+\]
+Use the following score thresholds and charge coefficients.
+\[
+ (\gamma_m,\kappa_m)=
+ \begin{cases}
+  (0.015,\,0.000015)&m\le0.08,\\
+  (0.003,\,0.0000035)&m>0.08 .
+ \end{cases}
+\]
+For a credit mixture let $E_m$ consist of types with
+$\gamma_m\le W_i(x)\le0.97$ and $\bar Q_i(x)<10^{-8}$.
+We use the higher threshold when the available second moment is small
+to obtain a stronger charge per unit of winning mass.
+
+\begin{lemma}[Retained mass]\label{lem:ws-cover}
+For a core, a ranked selector and a credit mixture under
+$\mathrm{WaitTight}(I,d,\varepsilon)$,
+\[
+ 1.446K_0<\kappa_m m^2\nu_j(\ind_{E_m}).
+\]
+\end{lemma}
+\begin{proof}
+The charge cutoff discards at most $10^8\rho=0.00101$ of winning
+mass. If $m<0.8$ and $p\ge0$ satisfies $p^2\ge m$, the remainder is
+at least $1-p-0.06-\gamma_m-0.00101$ by \hyperref[lem:ws-low]{the low-score bound}.
+Split $[0.029,0.08]$ at $0.04$ and use $p=0.2,0.283$ on the two
+pieces. This gives $m^2\nu_j(\ind_{E_m})\ge0.000608$.
+For $0.08<m<0.8$ split at $0.25$ and use $p=0.5,0.895$.
+At $m=0.8$ use Lemma~\ref{lem:ws-moderate} instead. In both cases
+$m^2\nu_j(\ind_{E_m})\ge0.00255$. Multiplying by the respective
+coefficients gives the strict inequality.
+\end{proof}
+
+\subsection{Transport and the two histories}
+
+We compare two rules at different dates. The direction matters because
+the earlier rule must have at least as many pending labels in the
+posterior comparison.
+
+\paragraph{Posterior comparison.}\label{lem:ws-transport}
+Suppose $d\ge0$, $U\subseteq V$, $0\le s\le t<1$,
+$\pi_i^a(t)\le\pi_i^b(s)$ for every $i\in U$, and
+$f\le\stock_U^a(1)$. Then
+\[
+ df(t-s)-\Delta_U^a(t)
+ \le\stock_U^a(t)\bigl(L_V^b(s)-L_U^a(t)\bigr).
+\]
+Couple the pending indicators by common uniforms so the later set
+is contained in the earlier one. Ignore the extra labels and on the
+earlier horizon simulate the later rule, rescaling all future dates
+linearly. Conditional on each pending set the future dates are
+independent uniforms, so this preserves the prize. It lengthens
+every wait and adds $t-s$ on expiry. Multiply by $\stock_U^a(t)$.
+The simulated prize and original wait then contribute
+$\stock_U^a(t)L_U^a(t)-\Delta_U^a(t)$, and the expiry event has
+weighted mass $\stock_U^a(1)\ge f$. The earlier optimum dominates
+this policy even conditional on the coupled sets. Rearrangement
+gives the inequality.
+
+\paragraph{Omitting labels.}\label{lem:ws-omit}
+For a rule $a$, a set $J\subseteq N$ and $0\le t\le1$,
+\[
+ \left(\prod_{i\in J}\gone_i^a(t)\right)\Delta_{N\setminus J}^a(t)
+ \le R_a .
+\]
+For one deletion retain the branch where that label has already been
+rejected. The other terms in the future loss are nonnegative.
+Iterate over $J$ and bound the full remaining gap by the initial regret.
+
+For $j\notin U$ write
+$\Pi_{U,j}^a(t)=(1-t)\stock_U^a(t)(P_{U,j}^a(t)-L_U^a(t))$.
+This is the extra continuation value of keeping $j$ pending,
+weighted by the volume of that history.
+
+\paragraph{Insertion across rules.}\label{lem:ws-insert}
+Let $\mu$ be a credit mixture and let $F\le\stock_N^a(1)$.
+If $d\ge0$, $j\notin U$, $0\le t<1$ and
+$0<r\le\min(F,1-t)$, then
+\[
+ \frac{dFr(1-r)\beta^2 M_j}{2}-r\rho-(1+r)\Delta_U^a(t)
+ \le\Pi_{U,j}^a(t).
+\]
+\begin{proof}
+Extend $a$ on $U$ to $U\cup\{j\}$ by always rejecting $j$.
+Each other test uses its own label, value and date, so inserting
+a rejected arrival leaves all future decisions and the waiting time
+unchanged. In the weighted optimum, label $j$ is
+already rejected with mass $t$ and still pending with mass $1-t$.
+The gap therefore increases by exactly $\Pi_{U,j}^a(t)$. The
+loss density for $j$ at value $x$ is
+\[
+ I(x,u)=\sum_{S\subseteq U}m_U^a(S,u)(x-V_S(1-u))_+
+ \ge\stock_U^a(u)(x-L_U^a(u))_+
+\]
+by convexity. Since $1-r\ge t$, the \hyperref[lem:ws-charge]{charge identity}
+and nonnegativity give
+$\E\int_{1-r}^1 I(X_j,u)\,du\le\Delta_U^a(t)+\Pi_{U,j}^a(t)$.
+
+Fix a comparator $b$ and a value $x$. For $0\le s<1$ set
+$u=1-r+rs$ and $f(s)=\stock_{N-j}^b(s)b_j(x,s)$. Then $u\ge t,s$.
+For $i\in U$, $s_i^a(u)\ge F\ge r$ implies
+$\pi_i^a(u)\le1-s\le\pi_i^b(s)$. Apply
+\hyperref[lem:ws-transport]{posterior comparison} with $V=N-j$
+and floor $F$. The difference of dates is $(1-r)(1-s)$. Multiply
+by $f(s)$ and split the resulting price term as
+\[
+ f(s)\stock_U^a(u)
+ \big[(L_{N-j}^b(s)-x)+(x-L_U^a(u))\big].
+\]
+Here first-eligibility is essential. The comparator uses the same probability $b_j(x,s)$ for every
+pending set. Thus $f(s)$ is the selection density, and we can
+factor this probability out of the average of its acceptance losses.
+By Jensen's inequality the acceptance loss is at least
+$f(s)(L_{N-j}^b(s)-x)_+$. Since $f,\stock_U^a\le1$
+and $\Delta_U^a(u)\le\Delta_U^a(t)$, this gives
+\[
+ dF(1-r)(1-s)f(s)
+ \le\Delta_U^a(t)+\ell_{j,N}^b(x,s)+I(x,u).
+\]
+Write $y=\int_0^1 f(s)\,ds=\mathrm{sel}_j^b(x)$. Integrating
+$(y-1+s)f(s)\le(y-1+s)_+$ shows that
+$\int_0^1(1-s)f(s)\,ds\ge y^2/2$. Average over $b$ and then $X_j$.
+Exact credits give $\E_\mu y^2\ge\beta^2 W_j(x)^2$, and the mean
+charge for $j$ is at most $\rho$ by the charge identity.
+Multiplication by $r$ converts $ds$ to $du$ in the last term, giving
+\[
+ dFr(1-r)\beta^2 M_j/2
+ \le r\Delta_U^a(t)+r\rho+\E\int_{1-r}^1 I(X_j,u)\,du .
+\]
+The first estimate now gives the claim.
+\end{proof}
+
+Fix a type $(i,x)$ and put $W=W_i(x)$, $U=N-i$. When $j\ne i$
+write $O=U-j$ and $T=1-0.6FW$.
+
+\paragraph{Starting price.}\label{lem:ws-start}
+Given a seed and a credit mixture under
+$\mathrm{WaitTight}(I,d,\varepsilon)$, if $W\le0.97$ and
+$\bar Q_i(x)<10^{-8}$, then $x<L_U^a(0.017)$.
+Suppose the reverse weak inequality holds. For a comparator $b$ let
+$D_b=\int_0^1\stock_U^b(t)\,dt-\mathrm{sel}_i^b(x)$.
+Suppose $R_b\le0.00000036F^2$. Put $z=\sqrt{R_a+R_b}$ and
+$t=0.017+(15z+0.000091F)/(0.277F)$. Since
+$R_a\le0.000000000765F^2$, we have $z\le0.000602F$ and $t\le0.05$.
+Posterior comparison with the rejection floor $0.014F$ from $0.016$
+bounds the seed price at $t$ by
+$x-0.277F(t-0.017)+0.0000000765$. Indeed, omission bounds
+$\Delta_U^a(t)$ by $R_a/(0.014F)$. After division by
+$\stock_U^a(t)\ge F$, the error is at most
+$K_0F^3/0.014<0.0000000765$ since $F\le1/2$.
+\hyperref[lem:ws-band]{The two-rule comparison} adds at most $15z$,
+so $L_U^b(t)\le x-0.00002$ since $F>0.222$. Each later decline costs
+at least this margin times its survival weight. Using
+$(z-0.000032F)^2\ge0$ to bound $Fz$ and substituting $z^2=R_a+R_b$ gives
+\[
+ F^2D_b\le F^2t+50000F^2 Q_i^b(x)
+ \le0.019F^2+2800000R_b+50000F^2 Q_i^b(x).
+\]
+In fact the coefficient of $z^2$ in the bound on $F^2t$ is
+$15/(2\cdot0.277\cdot0.000032)<847000$, and
+\[
+ 0.017+\frac{0.000091+15\cdot0.000032/2}{0.277}
+ +847000\cdot0.000000000765<0.019 .
+\]
+For $R_b>0.00000036F^2$ use $D_b\le1$ directly. Averaging contradicts
+$\E_\mu D_b\ge\beta(1-W)\ge0.021$ using $F>0.222$ and the two budgets.
+
+\paragraph{Terminal price.}\label{lem:ws-terminal}
+Given a seed and a credit mixture under
+$\mathrm{WaitTight}(I,d,\varepsilon)$, if $j\ne i$, $W\ge0.003$
+and $\bar Q_i(x)<10^{-8}$, then
+\[
+ 0.06FW\le\stock_O^a(T)\bigl(x-L_O^a(T)\bigr).
+\]
+By $u=1-0.64W$ the comparators must have spent at least
+$(\beta-0.64)W\ge0.073W$ of mean selection mass.
+The choice of $T$ gives $1-T\le F(1-u)$.
+Both omitted labels have rejection mass at least $0.4F$ at $T$,
+so \hyperref[lem:ws-omit]{the deletion estimate} bounds the remaining gap by
+$1.92\times10^{-8}F^2$. If the assertion failed, the bound
+$dF(T-u)-1.92\times10^{-8}F^2-0.06FW\ge0.017W$ and
+\hyperref[lem:ws-transport]{the posterior comparison} would charge at least $0.017W$ per
+unit of the spent mass. But $0.017\cdot0.073W^2\ge10^{-8}$.
+
+\hypertarget{ws-fork}{}For the selected rule suppress $a$ and put
+\[
+ A=L_U,\quad B=L_O,\quad P=P_{O,j},\quad Z=\stock_O,\quad
+ D=\gone_j,\quad S=s_j=1-t+D .
+\]
+Conditioning on whether $j$ has been rejected or is pending gives
+$SA=DB+(1-t)P$. The two weighted margins are
+\[
+ Y_-(t)=D(t)Z(t)(x-B(t)),\qquad
+ Y_+(t)=(1-t)Z(t)(P(t)-x).
+\]
+To compute the charge, fix the date $t$ and the acceptance
+probability $p=a_i(x,t)$. For any continuation value $v$,
+\[
+ \lambda(x,p,v)=(1-p)(x-v)_++p(v-x)_+ .
+\]
+If $j$ has passed, keep the first term and use $(x-v)_+\ge x-v$.
+If $j$ is pending, keep the second and use $(v-x)_+\ge v-x$.
+The two events have unnormalized weights $DZ$ and $(1-t)Z$
+and their mean continuation values are $B$ and $P$.
+Equivalently, for $v_S=V_S(1-t)$, summing over the other labels gives
+\[
+\begin{aligned}
+ \ell_{i,N}^a(x,t)
+ &\ge\sum_{S\subseteq O}m_O^a(S,t)
+   \big[(1-p)D(x-v_S)+p(1-t)(v_{S\cup\{j\}}-x)\big]\\
+ &=(1-p)Y_-(t)+pY_+(t)\ \ge\ \min\{Y_-(t),Y_+(t)\}.
+\end{aligned}
+\]
+The same $p$ occurs twice because a first-eligible rule cannot
+condition on whether $j$ has passed. With separate probabilities
+one could take in the first history and pass in the second, making
+both retained terms zero. Where the margins are both positive, their
+minimum forces a loss even for a randomized test.
+
+\begin{lemma}[Charge on a retained type]\label{lem:ws-type}
+Suppose $\mathrm{WaitTight}(I,d,\eta)$ holds. Given a credit mixture,
+a seed $(a,F)$, a core $(j,m)$ and $(i,x)\in E_m$ with $i\ne j$,
+\[
+ \kappa_m F^5m^2 W\le1.446 Q_i^a(x).
+\]
+\end{lemma}
+\begin{proof}
+By \hyperref[lem:ws-start]{the starting price bound} and continuity choose $0.017\le z\le T$
+with $A(z)\ge x$ and either $A(z)=x$ or $z=T$. Write $h=1-z$,
+so $h\ge0.6FW$. The identity $Y_+-Y_-=ZS(A-x)$ gives
+$Y_+(z)\ge Y_-(z)$. At a root,
+$\Pi_{O,j}(z)=S(z)Z(z)(x-B(z))$, so
+$Y_-(z)=D(z)\Pi_{O,j}(z)/S(z)$.
+
+We use two estimates. First, for $J=B,P$ and $s\le t<1$,
+\[
+ 0\le (1-s)(J(s)-J(t))\le0.723(t-s).
+\]
+Indeed, writing $\theta=(1-t)/(1-s)$, each pending probability at
+$t$ lies between $\theta$ times its value at $s$ and that value,
+by monotonicity of survival and of the pending probability.
+The upper comparison of pending sets and horizons gives $J(t)\le J(s)$.
+For the lower comparison thin the earlier set independently with
+retention $\theta$, keeping any forced label. The later posterior
+dominates this set. On the shortened horizon simulate the earlier
+optimum, sampling the deleted labels conditionally on the retained
+set and generating their independent dates and values. Stretch
+the real dates back to the earlier horizon. If the simulated choice
+is deleted, take no prize and wait to expiry. Conditional on the
+earlier set and its full simulated path, the choice survives with
+probability at least $\theta$, and elapsed waiting time scales by
+at least $\theta$. Hence $J(t)\ge\theta J(s)$, and $J(s)\le0.723$.
+
+Second, if both omitted labels have rejection mass at least $uF$ at
+$z$, \hyperref[lem:ws-omit]{omission} gives
+$\Delta_O(z)\le K_0F^3/u^2\le cF^2$ with $c=K_0/(2u^2)$.
+Use \hyperref[lem:ws-insert]{insertion} with $r=\min(F,h)$,
+$M_j\ge m$, $d\beta^2/2\ge0.0704$ and $\rho\le2.1\cdot10^{-10}F^2$
+to obtain
+\[
+ \Pi_{O,j}(z)\ge0.0704Fr(1-r)m-(2c+2.1\cdot10^{-10})F^2 .
+\]
+
+\emph{Left interval, $h\ge0.6F$.}
+We must have a root since $W\le0.97$.
+The \hyperref[lem:ws-rejections]{early rejection estimate} at $0.016$
+allows $u=0.014$, hence $c\le0.0000157$. For $h\ge0.95$ we have
+$r=F$ and $r(1-r)\ge0.5F$. Otherwise concavity on $[0.6F,F]$
+gives $r(1-r)\ge0.42F$. Multiplying these coefficients by $0.0704$
+and subtracting $(2c+2.1\cdot10^{-10})/0.029$ gives
+$\Pi_{O,j}(z)\ge q=\alpha F^2m$ with $\alpha=0.034$ and $0.028$,
+respectively.
+
+Set $l=z-hq/0.723$. The width is at most
+$0.034\cdot0.25m/0.723\le0.01176m<0.01$, so $l\ge0.0075$.
+For $l\le t\le z$, monotonicity of $P,Z$ gives
+$Y_+(t)\ge Y_+(z)\ge D(l)q/S(z)$. The drop estimate for $B$ gives
+\[
+ S(z)h Z(t)(x-B(t))\ge hq-0.723(z-t),
+\]
+since $Z(t)\ge Z(z)$ and $S(z)Z(t)\le1$. Thus both margins are
+at least
+\[
+ \frac{D(l)}{S(z)h}[hq-0.723(z-t)]\qquad(l\le t\le z).
+\]
+Integrating this triangle gives
+$D(l)h q^2\le1.446\,S(z)Q_i^a(x)$, with $1.446=2\cdot0.723$.
+
+For $h\ge0.95$, if $m\le0.08$ then $l\ge0.017-0.01176m\ge0.016$.
+Early rejections at $0.016$ and $0.0075$ give $D(l)/F\ge0.014$
+and $0.006$ in the two $m$ ranges, respectively. Multiplication by
+$0.95\cdot0.034^2$ gives at least $\kappa_m$ in each.
+For $h<0.95$, $l>0.04$ gives $D(l)\ge0.034F$ and
+$D(z)\le D(l)+0.01$. Hence
+\[
+ \frac{FS(z)}{D(l)h}
+ \le \frac1{0.034}+\frac{1+0.01/(0.034\cdot0.222)}{0.6}
+ <\frac1{0.029}.
+\]
+Since $0.029\cdot0.028^2>0.000015$, in all cases
+$D(l)h\alpha^2\ge\kappa_m F S(z)$. Substitute in the triangle
+bound and use $W\le1$.
+
+\emph{Right interval, $h<0.6F$.}
+Each omitted label has survival at least $F$, hence rejection mass
+at least $F-h\ge0.4F$. Now $c\le1.92\cdot10^{-8}$, $r=h$ and
+$h\ge0.6FW\ge0.0018F$. Thus
+\[
+ \frac{\Pi_{O,j}(z)}{Fhm}\ge0.0704(1-h)
+ -\frac{2c+2.1\cdot10^{-10}}{0.0018\cdot0.029}.
+\]
+This is at least $0.066$ if $h\le0.1F$ and $0.048$ otherwise,
+using $h\le0.05$ and $h\le0.3$, respectively. At a root multiply
+by $D(z)/S(z)\ge1-h/F$, at least $0.9$ or $0.4$. Thus
+$Y_-(z)\ge hv$ for $v=\alpha Fm$, with $\alpha=0.059$ or $0.018$.
+At $z=T$, the \hyperref[lem:ws-terminal]{terminal estimate} gives
+$Z(z)(x-B(z))\ge0.06FW=0.1h$. Multiplying by $D(z)\ge F-h$
+gives the same conclusion since $m\le0.8$.
+
+For $z\le t\le z+hv/0.723$ we have $1-t\ge0.96h$ since
+$v\le0.0236$, and $Z(t)\ge FZ(z)$. Monotonicity of $D$ and $B$
+gives $Y_-(t)\ge Fhv$. The price drop gives
+$hZ(z)(P(t)-x)\ge hv-0.723(t-z)$ since $Y_+(z)\ge hv$.
+Both margins therefore dominate
+\[
+ 0.96F[hv-0.723(t-z)]\qquad(z\le t\le z+hv/0.723).
+\]
+Integration yields $0.96F(hv)^2\le1.446 Q_i^a(x)$.
+For $h\le0.1F$, $h^2\ge0.36F^2W\gamma_m$ and
+$0.96\cdot0.36\cdot0.059^2\gamma_m\ge\kappa_m$ in both score ranges.
+Otherwise $h^2\ge0.06F^2W$ and
+$0.96\cdot0.06\cdot0.018^2>0.000015$. Substitution proves the claim.
+\end{proof}
+
+\subsection{Contradiction and transfer}
+
+\begin{lemma}[No tight waiting instance]\label{lem:ws-notight}
+For $n>0$, every finite instance $I$ on $n$ labels and every real $d$,
+$\mathrm{WaitTight}(I,d,10^{-11})$ is false.
+\end{lemma}
+\begin{proof}
+Take a ranked selector, then a credit mixture and a seed by
+the credit construction and Lemma~\ref{lem:ws-seed}.
+We first find a core. The large-share label $i$ of
+Lemma~\ref{lem:ws-heavy} has $M_i\ge p_i^2>0.18^2$. Use it if
+$q_i\le0.06$. Otherwise the total high-score winning mass exceeds
+$0.06$. \hyperref[lem:ws-high]{The high-score estimate} supplies a label $j$ leaving at most
+$0.03$ outside it, so $M_j\ge0.97\cdot0.03>0.029$.
+In either case use the chosen label $j$ with $m=\min(M_j,0.8)$.
+
+Sum Lemma~\ref{lem:ws-type} over retained types off $j$.
+By nonnegativity and \hyperref[lem:ws-charge]{the charge identity},
+\[
+ \kappa_m F^5m^2\nu_j(\ind_{E_m})
+ \le1.446R_a\le1.446K_0F^5 .
+\]
+This contradicts Lemma~\ref{lem:ws-cover} since $F>0$.
+\end{proof}
+
+For the remaining case $\PRO=0$ in Theorem~\ref{thm:window},
+nonnegativity gives the bound directly.
