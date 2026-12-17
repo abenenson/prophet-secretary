@@ -21,5 +21,8 @@ public import ProphetSeparation.Bellman
 public import ProphetSeparation.Winner
 public import ProphetSeparation.Upper.Ceiling
 public import ProphetSeparation.Barrier.Result
+public import ProphetSeparation.Sharp.Result
 public import ProphetSeparation.Date.Padding
 public import ProphetSeparation.Date.Thinning
+public import ProphetSeparation.Window.Separation
+public import ProphetSeparation.Window.Early
