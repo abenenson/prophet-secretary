@@ -19,6 +19,7 @@ public import ProphetSeparation.Soundness
 public import ProphetSeparation.Flow
 public import ProphetSeparation.OneFlag.Result
 public import ProphetSeparation.Flags.Result
+public import ProphetSeparation.SignCert
 public import ProphetSeparation.Bellman
 public import ProphetSeparation.Winner
 public import ProphetSeparation.Upper.Ceiling
