@@ -1,0 +1,25 @@
+module
+
+public import ProphetSeparation.Calibration.Moments59
+public import ProphetSeparation.Calibration.Moments60
+public import ProphetSeparation.Calibration.Price60
+public import ProphetSeparation.Calibration.TileTest
+
+/-!
+# Calibration checks through crossing 60/64
+
+Generated certificate data; every inequality is checked by the Lean kernel.
+-/
+
+@[expose] public section
+
+namespace ProphetSeparation.Calibration.Grid
+
+set_option Elab.async false
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 4096
+
+theorem tile60_valid : tiles 59 0 slab60 row59 row60 = true := by
+  decide +kernel
+
+end ProphetSeparation.Calibration.Grid

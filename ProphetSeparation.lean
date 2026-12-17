@@ -1,5 +1,7 @@
 module
 
+public import ProphetSeparation.Calibration.Result
+public import ProphetSeparation.Guarantees
 public import ProphetSeparation.Dyadic
 public import ProphetSeparation.Embedding
 public import ProphetSeparation.General

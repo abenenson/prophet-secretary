@@ -1,0 +1,45 @@
+module
+
+public import ProphetSeparation.Calibration.Slab20
+
+/-!
+# Prices for crossing slab ending at 20/64
+
+Generated certificate data; every inequality is checked by the Lean kernel.
+-/
+
+@[expose] public section
+
+namespace ProphetSeparation.Calibration.Grid
+
+set_option Elab.async false
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 4096
+
+theorem slab20b0_valid : slab20b0.all (fun a ↦ a.all 0 columns) = true := by
+  decide +kernel
+
+theorem slab20b1_valid : slab20b1.all (fun a ↦ a.all 0 columns) = true := by
+  decide +kernel
+
+theorem slab20b2_valid : slab20b2.all (fun a ↦ a.all 0 columns) = true := by
+  decide +kernel
+
+theorem slab20b3_valid : slab20b3.all (fun a ↦ a.all 0 columns) = true := by
+  decide +kernel
+
+theorem slab20b4_valid : slab20b4.all (fun a ↦ a.all 0 columns) = true := by
+  decide +kernel
+
+theorem slab20b5_valid : slab20b5.all (fun a ↦ a.all 0 columns) = true := by
+  decide +kernel
+
+theorem slab20_valid : slab20.all (fun a ↦ a.all 0 columns) = true := by
+  simp only [slab20, List.all_append, slab20b0_valid,
+    slab20b1_valid,
+    slab20b2_valid,
+    slab20b3_valid,
+    slab20b4_valid,
+    slab20b5_valid, Bool.and_true]
+
+end ProphetSeparation.Calibration.Grid
