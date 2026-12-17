@@ -20,6 +20,11 @@ public import ProphetSeparation.Flow
 public import ProphetSeparation.OneFlag.Result
 public import ProphetSeparation.Flags.Result
 public import ProphetSeparation.SignCert
+public import ProphetSeparation.Online.Result
+public import ProphetSeparation.Online.Phase.Result
+public import ProphetSeparation.Online.Direct.Result
+public import ProphetSeparation.Online.TwoAverage
+public import ProphetSeparation.PolyMemory.Seeded
 public import ProphetSeparation.WidthBarrier.First
 public import ProphetSeparation.WidthBarrier.Dichotomy
 public import ProphetSeparation.WidthBarrier.Existence.Result
