@@ -17,3 +17,7 @@ public import ProphetSeparation.Soundness
 public import ProphetSeparation.Flow
 public import ProphetSeparation.Bellman
 public import ProphetSeparation.Winner
+public import ProphetSeparation.Upper.Ceiling
+public import ProphetSeparation.Barrier.Result
+public import ProphetSeparation.Date.Padding
+public import ProphetSeparation.Date.Thinning
