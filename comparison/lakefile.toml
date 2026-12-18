@@ -1,0 +1,13 @@
+name = "running_comparison"
+version = "0.1.0"
+defaultTargets = ["RunningComparison"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "prophet_separation"
+path = ".."
+
+[[lean_lib]]
+name = "RunningComparison"
