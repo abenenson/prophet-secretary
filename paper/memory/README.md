@@ -50,11 +50,11 @@ In the [running game](../../ProphetSeparation/WidthBarrier/Running.lean), offers
 
 [Singhal’s unrefereed preprint, arXiv:2612.26657v1](https://arxiv.org/abs/2612.26657v1) proves attainment and normalization in an enlarged class (Proposition 3.3 and Theorem 5.4). Lemma 4.1 gives a common lower slope at finite intensity. Almost sure uniqueness of the maximum in Theorem 5.4 rules out stream atoms above the sure price in the game of Corollary 13.1. Theorem 1.1 gives a strict gap above $C$ at every fixed finite horizon. Attainment here concerns the relaxation.
 
-Our self-contained Lean 4 proof establishes attainment and regularity for $C_{\mathrm{run}}$ directly, without identifying the two models. It constructs a [regular minimizer](../../ProphetSeparation/WidthBarrier/BaseGame.lean) with running rate $d \gt 0$, an atomless intensity measure $\Lambda$ on bounded marks and a common positive lower bound on the slopes of both continuation values, one before the sure offer arrives and one after.
+The core library proves attainment and regularity for $C_{\mathrm{run}}$ directly in Lean 4, independently of Singhal’s finite-approximation input (FA). It constructs a [regular minimizer](../../ProphetSeparation/WidthBarrier/BaseGame.lean) with running rate $d \gt 0$, an atomless intensity measure $\Lambda$ on bounded marks and a common positive lower bound on the slopes of both continuation values, one before the sure offer arrives and one after.
 
 The proof also constructs a **dominated slice with negative depletion**. [`WidthBarrier.sliceLimit_nonempty`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean) gives shrinking slices at the bottom of the mark support. Each is a probability measure $\nu$ with $\lambda_0\nu \le \Lambda$ for some $0 \lt \lambda_0 \le 1$. Their depletion coefficients converge to a positive multiple of an integral that the [kernel-checked sign certificate](../../ProphetSeparation/SignCert.lean) proves negative. Hence some slice has $J_\nu \lt 0$ ([`WidthBarrier.baseGame_nonempty`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean)).
 
-#### What the running benchmark tells us
+#### What the core proves without (FA)
 
 Let $B(k,S)$ be the worst-case supremum ratio on finite supports with $S \ge 1$ states and $k$ [designated records](../../ProphetSeparation/WidthBarrier/Model.lean). Each record tells whether a chosen buyer has arrived and, if so, the arrival rank, date and offer.
 
@@ -66,9 +66,9 @@ $$
 \frac{C}{1+1/(4k)} \le D_k \le B(k,1) \le C_{\mathrm{run}}-\frac{c_0}{1+k}.
 $$
 
-[`Flags.running_deficit`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean) bounds $C_{\mathrm{run}}-D_k$ below by $c_0/(1+k)$ even for $k=0$. Lean proves $C \le C_{\mathrm{run}}$ by taking the limit as $k$ grows ([`c_adaptive_le_c_running`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean)). The comparison hypothesis (H), $C_{\mathrm{run}} \le C$, is therefore equivalent to $C_{\mathrm{run}}=C$.
+[`Flags.running_deficit`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean) bounds $C_{\mathrm{run}}-D_k$ below by $c_0/(1+k)$ even for $k=0$. Lean proves $C \le C_{\mathrm{run}}$ by taking the limit as $k$ grows ([`c_adaptive_le_c_running`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean)).
 
-**The competitive dichotomy.** If $C \lt C_{\mathrm{run}}$, even unrestricted play falls short of $C_{\mathrm{run}}$ by $C_{\mathrm{run}}-C$ in the worst case. The bounds against that benchmark alone then do not separate memory budgets. If $C_{\mathrm{run}}=C$, every fixed number of states without extra records falls strictly short of $C$ and $C-D_k=\Theta(1/k)$ for $k$ designated flags.
+With one state and no records, [`WidthBarrier.memoryBound_zero_one`](../../ProphetSeparation/WidthBarrier/First.lean) and [Paper I](../adaptivity/README.md) already give $B(0,1)=c_{\mathrm{first}} \le C-10^{-11}$ without using the running game.
 
 | Result | Lean declaration in `ProphetSeparation` |
 | --- | --- |
@@ -76,12 +76,85 @@ $$
 | Every fixed $S \ge 1$ satisfies $B(0,S) \lt C_{\mathrm{run}}$. With one state, $B(k,1) \le C_{\mathrm{run}}-c_0/(1+k)$ for some universal $c_0 \gt 0$. | [`WidthBarrier.memory_deficit_running`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean) |
 | For some $b,r \gt 0$, the joint bound is $B(k,S) \le C_{\mathrm{run}}-b/(1+k+S^r)$ for all $k \ge 0$ and $S \ge 1$. | [`WidthBarrier.joint_obstruction_running`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean) |
 
-Under (H), [`Flags.adaptive_deficit`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean) gives the two-sided bound $c_0/(1+k) \le C-D_k \le C/(4k+1)$ for some $c_0 \gt 0$ and every $k \ge 1$. This gives the stated order as $k$ grows.
+#### Why the running benchmark is exact under (FA)
 
-#### Transfer to the unrestricted constant
+**[Theorem 12, Appendix H](appendix/comparison.tex).** The Lean proof of $C_{\mathrm{run}}=C$ for our first-event model is conditional only on Singhal’s finite-approximation input (FA). This is the single argument of [`c_running_eq_c_adaptive_of`](../../comparison/RunningComparison/Result.lean).
 
-In either case, with one state and no records, [`WidthBarrier.memoryBound_zero_one`](../../ProphetSeparation/WidthBarrier/First.lean) and [Paper I](../adaptivity/README.md) already give $B(0,1)=c_{\mathrm{first}} \le C-10^{-11}$ unconditionally.
+**Singhal’s results.** In [Singhal’s notation](https://arxiv.org/abs/2612.26657v1), $c$ is the unrestricted finite infimum and $C$ is the infimum with one constant offer and i.i.d. rivals. We use $C$ for the unrestricted constant and write $C_{\mathrm{anc}}$ for the anchored one. Singhal’s Lean proofs establish the following results.
 
-[Singhal’s Corollary 13.1](https://arxiv.org/pdf/2612.26657v1#page=123) gives a limiting game with ratio $C$. Deducing (H) from it requires an exact identification of the models, which we do not verify.
+- The [universal comparison](https://github.com/NavneelSinghal/prophet-inequalities/blob/9672160e9d59da4eb36fb8717f40949e48035e1a/lean/ProphetSecretary/Proofs/Extremal.lean#L89-L97) gives $V\ge cP$ for every game in his enlarged class.
+- The [restricted comparison](https://github.com/NavneelSinghal/prophet-inequalities/blob/9672160e9d59da4eb36fb8717f40949e48035e1a/lean/ProphetSecretary/Proofs/Extremal.lean#L76-L83) gives $V\ge C_{\mathrm{anc}}P$ with one sure offer, a finite stream intensity on bounded marks and a running reward.
+- [`Sharp.PS.sharp_secretary`](https://github.com/NavneelSinghal/prophet-inequalities/blob/9672160e9d59da4eb36fb8717f40949e48035e1a/lean/ProphetSecretary/Proofs/Assembly.lean#L33-L38) proves $c=C_{\mathrm{anc}}$ and strict nonattainment at every fixed finite horizon. With Singhal’s [companion paper](https://github.com/NavneelSinghal/prophet-inequalities/blob/9672160e9d59da4eb36fb8717f40949e48035e1a/Companion.pdf) and [`Sharp.IID.sharp_ratio`](https://github.com/NavneelSinghal/prophet-inequalities/blob/9672160e9d59da4eb36fb8717f40949e48035e1a/lean/ProphetSecretary/Proofs/Companion.lean#L179-L181), this gives $C=c=C_{\mathrm{anc}}\approx 0.7226353826795860626343151148$ to 28 decimal places.
+- [Corollary 13.1](https://arxiv.org/pdf/2612.26657v1#page=123) and [`Sharp.PS.finite_approximations`](https://github.com/NavneelSinghal/prophet-inequalities/blob/9672160e9d59da4eb36fb8717f40949e48035e1a/lean/ProphetSecretary/Proofs/Assembly.lean#L41-L50) give a restricted game attaining $c$ at unit running rate. For every such limiting pair of sure price and intensity, the specified finite ratios tend to $c$.
 
-Under (H), [`WidthBarrier.memory_deficit_of_comparison` and `WidthBarrier.joint_obstruction_of_comparison`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean) transfer the gaps to $C$. For the target $(C-\varepsilon)P$, Theorem 11 uses [`WidthBarrier.matching_rates_of_comparison`](../../ProphetSeparation/WidthBarrier/Existence/Result.lean) to give matching costs of $\Theta(T)$ flags or $\Theta(\log_2 T)$ writable bits for large $T$. These rates hold both for the two populations with a sure offer and for the class of at most $d$ laws for each fixed $d \ge 3$.
+Together these results already identify the infimum for bounded restricted streams in Singhal’s policy model.
+
+**How the models connect.** We compare the same finite games in two ways. The [finite Bellman recursions and expected maxima agree](../../comparison/RunningComparison/Finite.lean), giving $c \le C$. Singhal’s construction replaces the running reward by a rare prize and divides the stream into independent slots. Each slot pays its largest mark, or zero if empty.
+
+In our first-event model, [`RunningComparison.online_limit`](../../comparison/RunningComparison/Grid.lean) and [`RunningComparison.prophet_limit`](../../comparison/RunningComparison/Prophet.lean) recover the two values separately, even for unbounded marks of finite first moment. For a positive benchmark, [`ratio_limit` and its unit-rate specialization `approximant_limit`](../../comparison/RunningComparison/Limits.lean) give convergence of the ratios. These four results need only [`RunningComparison.FiniteIdentities`](../../comparison/RunningComparison/Input.lean), which specifies the finite recursions, slot laws and analytic identities. It assumes no comparison, limiting pair or infimum property.
+
+For the pair supplied by (FA), Singhal’s theorem gives $c$ as the limit of the very same ratios. Uniqueness of the limit gives $C_{\mathrm{run}} \le c \le C$ ([`c_running_le_c_adaptive_of`](../../comparison/RunningComparison/Assembly.lean)). The proof needs no identification of continuous policy spaces. The negative depletion slice comes from the core’s own minimizer.
+
+#### Memory costs under (FA)
+
+The [consequences of Theorem 12](../../comparison/RunningComparison/Result.lean) take the same input (FA). All names below are in `ProphetSeparation`.
+
+| Consequence at $C$ | Lean declaration |
+| --- | --- |
+| One sure offer and two nonempty i.i.d. populations give a family of hard instances. | `WidthBarrier.hard_family_at_C_of` |
+| Every fixed $S \ge 1$ satisfies $B(0,S) \lt C$. With one state, $B(k,1) \le C-a/(1+k)$ for some universal $a \gt 0$. | `WidthBarrier.memory_deficit_at_C_of` |
+| For some $b,r \gt 0$, $B(k,S) \le C-b/(1+k+S^r)$ for all $k \ge 0$ and $S \ge 1$. | `WidthBarrier.joint_obstruction_at_C_of` |
+| For some $a \gt 0$ and every $k \ge 1$, $a/(1+k) \le C-D_k \le C/(4k+1)$. Thus $C-D_k=\Theta(1/k)$. | `Flags.adaptive_deficit_at_C_of` |
+| For the target $(C-\varepsilon)P$, the budgets match for two populations with a sure offer and for at most $d$ laws with fixed $d \ge 3$. | `WidthBarrier.matching_rates_at_C_of` |
+
+For large $T$, [Theorem 11](sections/competitive.tex) gives $\Theta(T)$ flags without writable state or $\Theta(\log_2 T)$ writable bits without records on these classes. The upper bounds hold without (FA). The matching lower bounds at $C$ use (FA).
+
+## Using the comparison in Lean
+
+The [`running_comparison` package](../../comparison/README.md) depends on `prophet_separation` by the relative path `..`. To use both in a new project, place an empty `consumer/` directory next to a full v2.1.0 checkout named `prophet-secretary/`. Copy `prophet-secretary/lean-toolchain` into `consumer/` and save the following as `consumer/lakefile.toml`. Lake finds the core through `comparison/`, so only one dependency is needed.
+
+```toml
+name = "comparison_consumer"
+
+[[require]]
+name = "running_comparison"
+path = "../prophet-secretary/comparison"
+
+[[lean_lib]]
+name = "Consumer"
+```
+
+Save the following as `consumer/Consumer.lean` and run `lake build --wfail Consumer` from `consumer/`. The first example takes a finite model as an argument. The second uses (FA) directly to prove the strict gap for $S$ states without records.
+
+```lean
+import RunningComparison
+
+open ProphetSeparation
+
+example (M : RunningComparison.FiniteModel) : c_running = c_adaptive :=
+  ProphetSeparation.c_running_eq_c_adaptive_of ⟨M⟩
+
+example (h : RunningComparison.UpstreamFiniteApproximation) (S : ℕ) (hS : 0 < S) :
+    WidthBarrier.memoryBound 0 S < c_adaptive :=
+  (WidthBarrier.memory_deficit_at_C_of h).1 S hS
+```
+
+The comparison package places `ProphetSeparation.c_running_eq_c_adaptive_of` in the core namespace because both constants belong to the core. The theorem requires `import RunningComparison`. Qualify `RunningComparison.P`, `RunningComparison.top` and `RunningComparison.step` to avoid name collisions.
+
+### Supplying (FA)
+
+[`Input.lean`](../../comparison/RunningComparison/Input.lean) states (FA) as `RunningComparison.UpstreamFiniteApproximation`, defined as `Nonempty RunningComparison.FiniteModel`. The full model extends `RunningComparison.FiniteIdentities`. The theorem applies to every model satisfying the fields. The table at the top of the file gives the intended assignment to Singhal’s declarations. The fields alone do not uniquely specify that assignment.
+
+To discharge (FA) in a project with Singhal’s proofs available, fill the fields of one `RunningComparison.FiniteModel` with the cited definitions and theorems. The Bellman identities, slot laws, integrability facts and finite bounds must use the same data. With those definitions in place, `Sharp.PS.finite_approximations` supplies the `finite_approximations` field. The resulting model `M` gives the witness `⟨M⟩`.
+
+### Checking the comparison package
+
+Run the following from the repository root.
+
+```sh
+cd comparison
+lake build --wfail
+lake env lean -DwarningAsError=true -DautoImplicit=false Verify.lean
+```
+
+[`Verify.lean`](../../comparison/Verify.lean) checks that the proof imports no modules from Singhal’s library and reports the axioms used. The package checks the implication from (FA) and leaves the witness to the caller. Singhal’s library is not a Lake dependency.

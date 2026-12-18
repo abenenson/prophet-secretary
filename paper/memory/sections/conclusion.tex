@@ -14,12 +14,12 @@ Against the prophet, Theorem~\ref{thm:flags} bounds the flag loss
 by $C/(4k+1)$. The constant $1/8$ is sharp for the Poisson proxy
 (Theorem~\ref{thm:proxy}). Using the negative slice of
 Theorem~\ref{thm:existence}, Theorem~\ref{thm:hard} gives
-$D_k\le B(k,1)\le\Cr-c_0/(1+k)$ and $C\le\Cr$. Either $C<\Cr$, so even unrestricted
-play falls short of $\Cr$, or $C=\Cr$. In the latter case,
-equivalently under (H), every fixed width without records falls
-short of $C$, $C-D_k=\Theta(1/k)$ and the budgets in
-Theorem~\ref{thm:rates} match. The gap $B(0,1)=\cf<C$ holds
-in either case~\cite{paperi}.
+$D_k\le B(k,1)\le\Cr-c_0/(1+k)$ and $C\le\Cr$. Under (FA), the finite approximations
+of Singhal~\cite{singhal} yield $\Cr=C$ by Theorem~\ref{thm:exact}.
+Thus every fixed width without records falls short of $C$,
+$C-D_k=\Theta(1/k)$ and the budgets in Theorem~\ref{thm:rates} match
+at $C$ under this input. The one-state gap $B(0,1)=\cf<C$ needs
+only~\cite{paperi} and the identification in Section~\ref{sec:comparison}.
 
 \paragraph{Problem 1: the exponent for online approximation.}
 Where in $[1/6,1]$ is the optimal exponent of $\bits(\eps)$?
@@ -36,13 +36,9 @@ Does $k(C-D_k)$ converge? Theorem~\ref{thm:flags} with $m_f$ of
 order $\sqrt k$ gives $\limsup_k k(C-D_k)\le C/8$.
 How far can this bound be reduced?
 
-\paragraph{Problem 4: the transfer.}
-Can one derive $\Cr\le C$ directly from the finite Bellman recursion?
-Can one force a gap below $C$ for every fixed width without using (H)?
-
-\paragraph{Problem 5: competitive bits for arbitrary laws.}
+\paragraph{Problem 4: competitive bits for arbitrary laws.}
 For $(C-\eps)P$ uniformly over $n$ and all laws, a bitmap of
 $k=\lceil1/(2\eps)\rceil$ flags costs $O(1/\eps)$ bits. Theorem~\ref{thm:flags}
 loses at most $C/(4k+1)<\eps/2$, leaving room to approximate the
-supremum. Under (H), Theorem~\ref{thm:rates} with $n\ge1/\eps$ forces
+supremum. Under (FA), Theorem~\ref{thm:rates} with $n\ge1/\eps$ forces
 $\Omega(\log(1/\eps))$ bits. Can this gap be closed?

@@ -11,21 +11,22 @@ Approximating the online optimum within a factor $1-\eps$ on finite
 supports costs polynomially many bits in $1/\eps$, independent of $n$
 (Theorem~\ref{thm:poly}). For at most $r$ laws with $r\ge2$ fixed, the cost
 falls to $\Theta_r(\log_2\min(n,1/\eps))$ bits as the minimum grows (Theorem~\ref{thm:uniform}).
-Against the prophet, $k$ arrival flags lose $O(1/k)$ from $C$, the best
-worst-case fraction of the expected maximum an unrestricted seller can
-guarantee, and $\Theta(1/k)$ under the comparison below
-(Theorems~\ref{thm:flags} and~\ref{thm:hard}).
+Against the prophet, let $C$ be the best worst-case fraction of the
+expected maximum an unrestricted seller can guarantee. An arrival
+flag records whether a buyer chosen before play has arrived. With $k$
+flags the supremum guarantee $D_k$ satisfies $C-D_k=O(1/k)$ (Theorem~\ref{thm:flags}).
 
 \paragraph{Competing with the prophet.}
-A flag records whether a buyer chosen before play has arrived.
-Let $D_k$ be the worst-case supremum ratio with $k$ flags.
-We prove that a regular game with a negative depletion slice attains
-the running-reward infimum $\Cr$ (Theorem~\ref{thm:existence}).
-We also prove $C\le\Cr$ (Theorem~\ref{thm:hard}). If $C<\Cr$, even unrestricted
-play falls short of $\Cr$ in the worst case. If $C=\Cr$, every fixed
-number of states without extra records falls strictly short of $C$,
-$C-D_k=\Theta(1/k)$ and the budgets of Theorem~\ref{thm:rates} match.
-The comparison hypothesis (H), $\Cr\le C$, is therefore equivalent to $\Cr=C$.
+A regular game with a negative depletion slice attains the
+running-reward infimum $\Cr$ (Theorem~\ref{thm:existence}).
+Singhal showed that one constant and i.i.d.\ rivals already give
+the infimum $C$ and identified it for bounded streams in his policy
+model~\cite{singhal,companion}. Theorem~\ref{thm:exact} transfers this
+identification to our first-event model. Under Singhal's finite-approximation
+input (FA), taking limits of both finite values gives $\Cr=C$.
+It follows under (FA) that every fixed width without records falls
+short of $C$, $C-D_k=\Theta(1/k)$ and the budgets of
+Theorem~\ref{thm:rates} match.
 
 \begin{table}[!b]
 \centering
@@ -33,14 +34,14 @@ The comparison hypothesis (H), $\Cr\le C$, is therefore equivalent to $\Cr=C$.
 Write $P$ for the expected maximum and $B(0,S)$ for the guarantee with
 $S$ states alone. Here \mbox{$T=\min(n,1/\eps)$} ($T=n$ at zero error),
 \mbox{$0<\theta<1/6$} and \mbox{$m_\theta=\min(r,\lfloor\eps^{-\theta}\rfloor)$}.
-The lower rates derived in the text follow from Theorems~\ref{thm:index} and~\ref{thm:hard}.
-Theorem~\ref{thm:hard} proves $C\le\Cr$ in Lean.}\label{tab:summary}
+(FA) denotes Singhal's finite-approximation input
+(Appendix~\ref{app:comparison}). A dash means no comparison is listed.}\label{tab:summary}
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.26}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.235\linewidth}>{\raggedright\arraybackslash}p{.285\linewidth}>{\raggedright\arraybackslash}p{.44\linewidth}@{}}
 \toprule
-Target or question & Earlier bound & This paper\\
+Target or question & Earlier work & This paper\\
 \midrule
 $(1-\eps)V$, any number of laws &
 $n$ bits for the oracle policy~\cite[Lemma~2.1]{dgrtt} &
@@ -58,29 +59,30 @@ Computing a policy, listed rational data &
 PTAS~\cite{dgrtt} &
 EPTAS and bracket for $V$, charged exponent 84 (Theorem~\ref{thm:eptas})\\
 \midrule
-Ratio to $P$, $k$ flags &
+Running relaxation &
+Singhal's bounded policy model~\cite{singhal} &
+$\Cr=C$ for first-event values, Lean conditional on (FA)
+(Theorem~\ref{thm:exact})\\
+Ratio to $P$, $k\ge1$ flags &
 $(1-O(\log k/k))C$~\cite[proof of Theorem~5]{deposit} &
 $D_k\ge C/(1+1/(4k))$ and $\Cr-D_k=\Omega(1/k)$, hence
-$C-D_k=\Theta(1/k)$ under (H) (Theorems~\ref{thm:flags} and~\ref{thm:hard})\\
+$C-D_k=\Theta(1/k)$ under (FA) (Theorems~\ref{thm:flags} and~\ref{thm:hard})\\
 One state, no records &
-$\cf+10^{-11}\le C$~\cite{paperi} &
-$B(0,1)=\cf$, hence a strict gap below $C$ (Section~\ref{sec:competitive})\\
+$\cf<0.722260$ and $\cf+10^{-11}\le C$~\cite{paperi} &
+$B(0,1)=\cf$. Singhal's value
+$C\approx 0.7226353826795860626343151148$~\cite{singhal,companion}
+gives $C-\cf>3.7\cdot10^{-4}$ (in text)\\
 Fixed $S\ge2$ states, no records &
 --- &
-$B(0,S)<\Cr$, hence $B(0,S)<C$ under (H) (Theorem~\ref{thm:hard})\\
+$B(0,S)<\Cr$, hence $B(0,S)<C$ under (FA) (Theorem~\ref{thm:hard})\\
 $(C-\eps)P$, general laws & --- &
 $O(T)$ flags suffice (Theorem~\ref{thm:flags})\\
 One sure offer and two nonempty populations, each i.i.d., or at most
 $d_0$ laws for fixed $d_0\ge3$ & --- &
 $O(\log_2 T)$ bits or $O(T)$ flags suffice for $(C-\eps)P$.
-The lower bounds target $(\Cr-\eps)P$
-(Theorem~\ref{thm:rates})\textsuperscript{$\dagger$}\\
+Matching lower bounds at $C$ use (FA) (Theorem~\ref{thm:rates})\\
 \bottomrule
 \end{tabular}
-\par\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-$^\dagger$ The lower bounds measure the cost of memory only if $C=\Cr$, equivalently under (H) (Section~\ref{sec:comparison}).
-\end{minipage}
 \end{table}
 
 \paragraph{Our main result.}
@@ -153,7 +155,11 @@ We study prophet secretary with random order and linear payoff~\cite{cfhov,ehlm}
 and Kaplan~\cite{ack} surpassed the $1-1/e$ guarantee, while Bubna
 and Chiplunkar~\cite{bc} bounded $C$ from above by $0.7254$.
 Giambartolomei, Mallmann-Trenn and Saona~\cite{gms} improved this
-upper bound to $0.7235$.
+upper bound to $0.7235$. Singhal~\cite[Theorem~1.1]{singhal}
+showed that restricting to one constant and i.i.d.\ rivals leaves the
+infimum unchanged, giving $C=c=C_{\rm anc}\approx
+0.7226353826795860626343151148$ to 28 decimal places with his
+companion paper~\cite{companion}.
 Among rules without writable state, Correa, Saona and
 Ziliotto~\cite{csz} studied blind strategies based on quantiles
 of the maximum. Chen, Huang, Li and Tang~\cite{chlt} obtained a
@@ -165,8 +171,11 @@ arbitrary dependence on all the laws, rank, current identity and mark.
 Singhal~\cite[Proposition~3.3 and Theorem~5.4]{singhal}
 establishes existence and normalization of an extremal game in a
 running-reward relaxation. Theorem~1.1 there rules out attainment
-of $C$ at any fixed finite number of offers. Our finite examples
-test a different restriction, the number of states.
+of $C$ at any fixed finite number of offers. His universal and
+restricted comparisons and Corollary~13.1 already identify the
+infimum for bounded restricted streams. Appendix~\ref{app:comparison}
+connects his finite approximants to our running equations, which
+allow unbounded integrable marks.
 
 \paragraph{Computing the online optimum.}
 Papadimitriou et al.~\cite{ppsw} approximate the online optimum

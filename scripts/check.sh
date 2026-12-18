@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run bash scripts/check.sh to build both papers' Lean results, check their
-# axiom reports and examples, and audit each verification table separately.
+# axiom reports and examples, build the nested running comparison package
+# without any upstream proof package, and audit each verification table separately.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
@@ -72,14 +73,15 @@ checks = [
      "(../../ProphetSeparation/WindowStrong/Result.lean)" in adaptivity_guide, "Adaptivity guide uniform separation"),
     (readme.startswith("# Prophet secretary, adaptivity and memory\n"),
      "README headline"),
-    ('rev = "v2.0.0"' in readme, "README dependency"),
+    ('rev = "v2.1.0"' in readme, "README dependency"),
     (all(f"]({p})" in readme for p in guides), "README paper guides"),
     ("`c_first_add_le_c_adaptive`" in readme, "README separation theorem"),
     (all(f"`{name}`" in readme and f"`{name}`" in memory_guide for name in (
         "Online.Direct.exists_controller_ge_of_directBits", "PolyMemory.rank_only_relative",
         "Online.fixed_law_bits", "EPTAS.computed_eptas")), "README memory results"),
-    (all("comparison hypothesis" in text for text in (readme, memory_guide)),
-     "Comparison with the adaptive benchmark"),
+    (all(t in text for t in ("(FA)", "RunningComparison.UpstreamFiniteApproximation",
+                             "c_running_eq_c_adaptive_of") for text in (readme, memory_guide)),
+     "Comparison with the adaptive benchmark under (FA)"),
     (all("WidthBarrier.memory_deficit_running" in text for text in (readme, memory_guide)),
      "Memory lower bound for the running benchmark"),
     ("WidthBarrier.baseGame_nonempty" in memory_guide, "Base game existence"),
@@ -138,14 +140,152 @@ run_cmd do
 LEAN
 echo "The memory namespaces coexist with Mathlib."
 
+# The running comparison (Theorem 12 of the memory paper) is the nested package in comparison/.
+# It takes the finite approximation input (FA) as a hypothesis. No upstream proof package
+# may enter it: not as a Lake requirement, not in a manifest and not on the load path.
+python3 -IB - <<'PY'
+from pathlib import Path
+import json
+import os
+import re
+import sys
+import tomllib
+
+upstream = re.compile(r"prophet[-_]?inequalities|NavneelSinghal|ProphetSecretary", re.I)
+configs = set()
+for top, dirs, files in os.walk("."):
+    dirs[:] = [d for d in dirs if d not in (".lake", ".git")]
+    configs |= {Path(top, f) for f in files if f in ("lakefile.toml", "lakefile.lean", "lake-manifest.json")}
+expected = {Path(d, f) for d in (".", "comparison") for f in ("lakefile.toml", "lake-manifest.json")}
+if configs != expected:
+    sys.exit(f"Unexpected Lake configuration files: {sorted(map(str, configs ^ expected))}")
+for path in sorted(configs):
+    if upstream.search(path.read_text()):
+        sys.exit(f"{path} names an upstream proof package")
+requires = tomllib.loads(Path("comparison/lakefile.toml").read_text()).get("require", [])
+if requires != [{"name": "prophet_separation", "path": ".."}]:
+    sys.exit(f"comparison/lakefile.toml must require only the parent package by path, not {requires}")
+
+
+def packages(path):
+    entries = json.loads(Path(path).read_text())["packages"]
+    names = [p["name"] for p in entries]
+    if len(names) != len(set(names)):
+        sys.exit(f"{path} lists a package twice: {sorted({n for n in names if names.count(n) > 1})}")
+    return {p["name"]: {k: v for k, v in p.items() if k != "inherited"} for p in entries}
+
+
+root, nested = packages("lake-manifest.json"), packages("comparison/lake-manifest.json")
+parent = nested.pop("prophet_separation", None)
+if not parent or parent["type"] != "path" or parent["dir"] != "..":
+    sys.exit("comparison/lake-manifest.json must pin the parent package by relative path")
+if nested != root:
+    sys.exit("comparison/lake-manifest.json must pin exactly the parent's dependencies")
+print(f"No upstream package in {len(configs)} Lake files; comparison pins the parent and {len(root)} shared packages.")
+PY
+mkdir -p comparison/.lake
+[ -e comparison/.lake/packages ] || ln -s ../../.lake/packages comparison/.lake/packages
+(cd comparison && lake build --wfail)
+# The load path may hold only this repository's builds, the pinned packages and the toolchain.
+for dir in . comparison; do
+  # The heredoc is Python's standard input, so the environment arrives as arguments.
+  sysroot=$(cd "$dir" && lake env printenv LEAN_SYSROOT)
+  path=$(cd "$dir" && lake env printenv LEAN_PATH)
+  python3 -IB - "$dir" "$sysroot" "$path" <<'PY'
+from pathlib import Path
+import json
+import os
+import sys
+
+here, sysroot, path = sys.argv[1:]
+if not sysroot or not path:
+    sys.exit(f"{here}: Lake reported an empty LEAN_SYSROOT or LEAN_PATH")
+toolchain = Path("lean-toolchain").read_text().strip().replace("/", "--").replace(":", "---")
+if Path(sysroot).resolve().name != toolchain:
+    sys.exit(f"{here}: toolchain {sysroot} differs from lean-toolchain")
+pinned = [p["name"] for p in json.loads(Path("lake-manifest.json").read_text())["packages"]]
+lib = Path(".lake/build/lib/lean")
+roots = [Path(sysroot) / "lib/lean", lib, *(Path(".lake/packages", name) / lib for name in pinned)]
+if here != ".":
+    roots.append(Path(here) / lib)
+expected = {os.path.realpath(r) for r in roots}
+entries = [os.path.realpath(Path(here, e)) for e in path.split(":") if e]
+if len(entries) != len(set(entries)):
+    sys.exit(f"{here}: LEAN_PATH repeats an entry")
+if set(entries) != expected:
+    sys.exit(f"{here}: LEAN_PATH differs from the intended roots: missing "
+             f"{sorted(expected - set(entries))}, extra {sorted(set(entries) - expected)}")
+stores = {s.name for s in (Path(here) / ".lake/packages").iterdir() if s.is_dir()}
+if not stores <= set(pinned):
+    sys.exit(f"{here}: unpinned packages {sorted(stores - set(pinned))}")
+print(f"{here}: LEAN_PATH is exactly the toolchain, this repository and {len(pinned)} pinned packages.")
+PY
+done
+comparison=$(mktemp)
+guide=$(mktemp --suffix=.lean)
+trap 'rm -f -- "$log" "$readme" "$comparison" "$guide"' EXIT
+(cd comparison && lake env lean -DautoImplicit=false -DwarningAsError=true Verify.lean) | tee "$comparison"
+python3 -IB - "$comparison" "$guide" <<'PY'
+from pathlib import Path
+import os
+import re
+import sys
+
+sys.path.insert(0, "scripts")
+from check_papers import check_qualified_reports, qualified
+
+check_qualified_reports(Path(sys.argv[1]).read_text(),
+                        qualified(Path("comparison/Verify.lean"), ("RunningComparison", "ProphetSeparation")))
+bad = re.compile(r"\b(sorry|admit|native_decide)\b|^\s*axiom\s", re.M)
+sources = []
+for top, dirs, files in os.walk("comparison"):
+    dirs[:] = [d for d in dirs if d != ".lake"]
+    sources += [Path(top, f) for f in files if f.endswith(".lean")]
+if len(sources) < 12:
+    sys.exit("Missing sources of the running comparison")
+for source in sorted(sources):
+    if bad.search(re.sub(r"/-.*?-/|--[^\n]*", "", source.read_text(), flags=re.S)):
+        sys.exit(f"Forbidden construct in {source}")
+# The formal scope paragraph of Appendix H cites each input declaration by its line range.
+lines = Path("comparison/RunningComparison/Input.lean").read_text().splitlines() + [""]
+anchors = set()
+for decl in ("def Approximation ", "structure FiniteIdentities ", "structure FiniteModel ",
+             "def UpstreamFiniteApproximation "):
+    starts = [i for i, line in enumerate(lines) if line.startswith(decl)]
+    if len(starts) != 1:
+        sys.exit(f"Expected one {decl.strip()} in RunningComparison/Input.lean")
+    end = next(i for i in range(starts[0], len(lines)) if not lines[i].strip())
+    anchors.add(f"{starts[0] + 1}--{end}" if end > starts[0] + 1 else str(end))
+appendix = Path("paper/memory/appendix/comparison.tex").read_text()
+scope = re.search(r"\\paragraph\{Formal scope\.\}(.*?)(?=\\paragraph|\\section|\\subsection|\Z)", appendix, re.S)
+if not scope or r"\texttt{RunningComparison/Input.lean}" not in scope[1]:
+    sys.exit("Appendix H must locate the input in RunningComparison/Input.lean")
+cited = set(re.findall(r"\d+(?:--\d+)?", re.sub(r"\\(?:ref|cite)\{[^}]*\}", "", scope[1])))
+if cited != anchors:
+    sys.exit(f"Appendix H cites lines {sorted(cited)} of RunningComparison/Input.lean, not {sorted(anchors)}")
+examples = re.findall(r"^```lean\n(.*?)^```$", Path("paper/memory/README.md").read_text(), re.M | re.S)
+if len(examples) != 1 or "import RunningComparison\n" not in examples[0] \
+        or "c_running_eq_c_adaptive_of" not in examples[0]:
+    sys.exit("Expected one Lean example of the comparison in the memory guide")
+Path(sys.argv[2]).write_text(examples[0])
+PY
+(cd comparison && lake env lean -DautoImplicit=false -DwarningAsError=true "$guide")
+echo "The running comparison builds on the intended load path and the memory guide example compiles."
+
 python3 -IB - <<'PY'
 from pathlib import Path
 import sys
 
 sys.path.insert(0, "scripts")
-from check_papers import Paper, check_papers, declarations
+from check_papers import Paper, check_papers, declarations, qualified
 
 audited = declarations(Path("Verify.lean"))
+# Theorem 12 and its consequences at C are checked in the nested package under (FA).
+nested = qualified(Path("comparison/Verify.lean"), ("RunningComparison", "ProphetSeparation"))
+comparison = {name.removeprefix("ProphetSeparation.") for name in nested if name.startswith("ProphetSeparation.")}
+if audited & comparison:
+    sys.exit(f"Declarations verified twice: {sorted(audited & comparison)}")
+audited |= comparison
 
 # All citations must be audited. Each numbered result needs its own row.
 required = {
@@ -460,14 +600,17 @@ memory = Paper(
         "thm:hard": (
             "WidthBarrier.hard_family_running WidthBarrier.Obstruction.seeded "
             "WidthBarrier.memory_deficit_running WidthBarrier.joint_obstruction_running "
-            "WidthBarrier.memory_deficit_of_comparison WidthBarrier.joint_obstruction_of_comparison "
             "WidthBarrier.memoryBound_zero_one Flags.D_le_memoryBound WidthBarrier.memoryBound_le_c_adaptive "
-            "Flags.running_deficit c_adaptive_le_c_running Flags.adaptive_deficit"
+            "Flags.running_deficit c_adaptive_le_c_running WidthBarrier.hard_family_at_C_of "
+            "Flags.adaptive_deficit_at_C_of WidthBarrier.memory_deficit_at_C_of "
+            "WidthBarrier.joint_obstruction_at_C_of"
         ),
         "thm:rates": (
-            "WidthBarrier.matching_rates_of_comparison WidthBarrier.upper_budgets "
+            "WidthBarrier.matching_rates_at_C_of WidthBarrier.upper_budgets "
             "WidthBarrier.upper_rates WidthBarrier.hard_family_running"
         ),
+        "lem:finite-limits": "",
+        "thm:exact": "c_running_le_c_adaptive_of c_running_eq_c_adaptive_of",
         "lem:run-cap": "WidthBarrier.running_competitor WidthBarrier.capped_optimum",
         "lem:run-stream": "WidthBarrier.stream_clock WidthBarrier.stream_bound",
         "lem:run-opt": "WidthBarrier.optimum_exists",
@@ -518,9 +661,9 @@ memory = Paper(
     phrases=(
         r"Write $V(I)$ for the best online expected payment.", r"(1-\eps)V(I)$ on", "every finite-support input",
         r"10^{30}\eps^{-1}(1+\ln(1/\eps))^6$ bits without free flags",
-        r"\newcommand{\Cr}{C_{\mathrm{run}}}", r"Assume $\Cr\le C$.",
+        r"\newcommand{\Cr}{C_{\mathrm{run}}}", r"This proves $\Cr\le C$ under (FA).",
         "A base game G comprises all these data, including the negative\nslice.",
-        r"Only the transfer of the obstruction from $\Cr$ to $C$ uses (H).",
+        r"The transfer to $C$ uses (FA), the explicit input to Theorem~\ref{thm:exact}.",
         r"\gamma=1/(32000u)", r"2\gamma^2(1-\gamma)-\gamma^2/2\ge\gamma^2",
         r"Theorem~\ref{thm:existence} supplies G unconditionally.",
         r"B(0,1)=\cf=D_0", r"B(0,1)+10^{-11}\le C", "without using the running game.",
@@ -556,17 +699,21 @@ memory = Paper(
             "There is a base game G.", "positive drift, bounded atomless marks", r"$J_\nu<0$",
         ),
         "thm:hard": (
-            "\\status{Lean}\nThere are integers " r"$Q,m_0\ge4$", r"$N\ge Qm$", r"$k\le\alpha m$",
+            "\\status{Lean; transfer under (FA)}\nThere are integers " r"$Q,m_0\ge4$", r"$N\ge Qm$",
+            r"$k\le\alpha m$",
             r"$1\le S\le m^\chi$", r"\Cr-c/m", r"B(k,S)\le \Cr-\frac{a_0}{1+k+S^{s_0}}",
             r"$B(0,S)<\Cr$", r"$\Cr-B(k,1)\ge c_0/(1+k)$",
-            r"If (H) also holds, both obstructions transfer from $\Cr$ to $C$.",
+            r"Under (FA), both obstructions transfer from $\Cr$ to $C$.",
+            r"c_0/(1+k)\le C-D_k\le C/(4k+1)",
         ),
         "thm:rates": (
             r"d_0\ge3", r"T=\min(n,1/\eps)", r"T=n$ at $\eps=0", r"$(C-\eps)P$ unconditionally.",
             r"arrival dates. For $(\Cr-\eps)P$ the necessary budgets are",
-            r"Under (H) the lower bounds hold for $(C-\eps)P$",
+            r"Under (FA) the lower bounds hold for $(C-\eps)P$",
             "Both constructions ignore\narrival dates.", r"\Omega(\log_2 T)", r"\Omega(T)",
         ),
+        "lem:finite-limits": (r"Assume (FI).", r"O_m\to\Yc{}(1)", r"P_m\to R"),
+        "thm:exact": (r"Assume (FA).", r"Moreover $\Cr=C$."),
         "lem:one-bit": ("except possibly one have the same law", "without free records"),
         "lem:transfer": (r"u\ge1", r"W(S_0)\ge V_*(S_0)-\frac{u-1}{2M}", "For $u=0$"),
         "lem:sampling": (r"\sum_{\ell=1}^H\sqrt{\eta^5\Delta_\ell/\ell}\le6\eta",),
@@ -632,8 +779,14 @@ memory = Paper(
             r"\int_0^1 Wc_1=\int_0^1 Wc_2=0", r"\int_0^1 Wj<0",
         ),
     },
-    counts=(40, 103),
+    counts=(42, 106),
+    # Lemma H.1 is checked in the nested package from the finite identities alone.
+    nested={"lem:finite-limits": "online_limit prophet_limit ratio_limit"},
+    nested_space="RunningComparison",
 )
+unaudited = {f"RunningComparison.{n}" for v in memory.nested.values() for n in v.split()} - nested
+if unaudited:
+    sys.exit(f"The memory paper names unaudited nested declarations: {sorted(unaudited)}")
 # The remaining checked proof steps are not paper citations.
 verifier_only = memory_checks - memory.inventory()
 check_papers([adaptivity, memory], audited, verifier_only, [Path("paper"), Path("paper2")])

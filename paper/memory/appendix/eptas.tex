@@ -163,9 +163,10 @@ The traversal audit covers row and atom scans, subset generation,
 membership tests, sequential lookups, loop control and writes.
 A block of $v$ visits at padded width $p$ costs $vp^2$.
 The kernel checks that each block pays its stated counts.
-The documentation in
-\href{https://github.com/abenenson/prophet-secretary/tree/v2.0.0/ProphetSeparation/EPTAS}{\texttt{ProphetSeparation/EPTAS}}
-itemizes the visits for preparation, Bellman layers and final assembly.
+In
+\href{https://github.com/abenenson/prophet-secretary/tree/v2.1.0/ProphetSeparation/EPTAS}{\texttt{ProphetSeparation/EPTAS}},
+\texttt{Prepare.lean}, \texttt{Bellman.lean} and \texttt{Assembly.lean}
+itemize the visits. \texttt{Compiler.lean} sums the bill.
 The accounting itself is excluded. The bound concerns preprocessing. It gives neither a
 Turing-machine simulation nor a cost bound for later online decisions.
 

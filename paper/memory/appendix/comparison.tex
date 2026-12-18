@@ -1,0 +1,247 @@
+\section{The running relaxation is exact under (FA)}\label{app:comparison}
+Singhal's finite approximations let us compare the two infima
+without identifying the policy spaces of two continuous games.
+The key is that the same sequence of finite games has two descriptions.
+Singhal gives its limiting ratio. We recover its numerator and
+denominator separately from the first-event recursion and the tail
+integral of Section~\ref{sec:competitive}.
+
+\subsection{Singhal's comparison and the input used here}
+In~\cite{singhal-code} (\texttt{9672160e}), see
+TeX under \texttt{latex/secretary/} and Lean under \texttt{lean/ProphetSecretary/}.
+His limits argument occupies \texttt{intro.tex}, lines 179--790.
+He writes $c$ for the unrestricted infimum (our $C$) and $C$ for
+the anchored one (our $C_{\rm anc}$).
+
+\paragraph{What is already known.}
+Singhal proves $c=C_{\rm anc}$ and strict nonattainment at each
+fixed finite horizon (\texttt{Model.lean}, lines 65--73,
+\texttt{Proofs/Assembly.lean}, 33--38). In his policy model the
+universal comparison gives $V\ge cP$ on the enlarged class and the
+restricted comparison gives $V\ge C_{\rm anc}P$ for one constant,
+a finite bounded stream and a running reward
+(\texttt{intro.tex}, 330--355, 697--724 and 726--736,
+\texttt{Games.lean}, 79--103, \texttt{Proofs/Extremal.lean},
+89--97 and 76--83). Corollary~13.1 of~\cite{singhal} supplies a
+restricted game attaining $c$. Thus the equality of the infimum
+over bounded restricted streams of positive benchmark with $c$
+already follows in Singhal's model.
+
+\paragraph{From a stream to offers.}
+Singhal replaces the running reward by a rare prize
+(\texttt{intro.tex}, 274--328) and partitions the resulting stream
+into independent slots (\texttt{intro.tex}, 510 ff.,
+\texttt{conclusion.tex}, 41--99, \texttt{Proofs/Extremal.lean}, 43--60).
+His slot estimate treats bounded games. His continuation equation
+appears in \texttt{intro.tex}, 439--493. In \texttt{Proofs/Games/}
+see \texttt{Flow.lean}, 18--36, \texttt{FlowEquation.lean}, 141--142,
+and \texttt{FlowDeriv.lean}, 91 ff. Here the first-event iterates
+define the value even for unbounded marks of finite first moment.
+
+\paragraph{Finite identities (FI).}
+The sub-record \texttt{RunningComparison.FiniteIdentities} fixes
+an online value, a slot law and the two sequences $x_j,y_j$ below.
+With $a\ge0$ and $m$ nonnegative integrable i.i.d.\ rivals, the online value
+is $y_m$ from the stated recursions and the prophet takes the maximum
+including $a$. For finite intensity $\mu$, a slot has a probability
+law with distribution function $\exp(-\mu((x,\infty)))$ at $x\ge0$.
+Below zero the distribution function vanishes even without a finiteness
+assumption. The identities also give integrability of maxima with
+a fixed outside option, finiteness after division of finite intensity
+by $m\ge1$, the mass $d/H$ of the prize measure and $m^{1/4}\to\infty$.
+
+\paragraph{Finite-approximation input (FA).}\label{par:fa}
+\texttt{RunningComparison.UpstreamFiniteApproximation} asserts
+that a single model satisfies (FI) and the following conditions.
+\begin{enumerate}
+\item For independent nonnegative integrable offers, the online
+value is the Bellman value with zero terminal reward. Average over
+the next label the expected maximum of its mark and the value after
+deletion. At positive horizons with positive benchmark the model
+supplies $c\le c_n\le V(I)/P(I)$, with $c_n$ depending only on $n$.
+\item There is a pair $(a,\Lambda)$ with $a>0$, a finite measure on
+bounded positive marks of mass in $(0.04,0.65)$ and
+$\mathcal V(a,\Lambda)=c\,\mathcal P(a,\Lambda)$.
+For every such pair the finite ratios below with $d=1$ converge
+to $c$~\cite[Corollary~13.1, p.~123]{singhal}
+(\texttt{conclusion.tex}, 47--63, \texttt{Trials.lean}, 40--44,
+\texttt{Proofs/Assembly.lean}, 41--50).
+\end{enumerate}
+The two projections $\mathcal V,\mathcal P$ are abstract functions
+in the record. Singhal's restricted online value and benchmark at
+unit running rate are the intended assignment. The argument needs
+only one admissible pair with the ratio limit, without identifying
+either projection with our continuous values.
+
+Under \texttt{Proofs/} see \texttt{Finite.lean}, 13,
+\texttt{Finite/Half.lean}, 231 and 237, and \texttt{IID/Recursion.lean},
+19--25, 78, 133, 168 and 188. Under \texttt{Proofs/Games/} see
+\texttt{Slots.lean}, 48, 57, 79 and 99, \texttt{Approximation.lean}, 22,
+and \texttt{Prize.lean}, 121.
+
+\subsection{The two finite values}
+Fix any running game $(a,d,\Lambda)$ of Section~\ref{sec:competitive}.
+For $m\ge1$ set
+\[
+ \Delta=1/m,\qquad H=m^{1/4},\qquad
+ \mu_m=\Lambda+(d/H)\delta_H .
+\]
+In the finite game the constant $a$ competes with $m$ independent
+slots of intensity $\mu_m/m$ in uniformly random order. Equivalently,
+each rival pays the largest mark of its own Poisson sample, with
+empty maximum zero. Write $Z_m$ for one slot and $O_m,P_m$ for the
+finite online and prophet values.
+
+We checked in Lean that Singhal's definitions and theorems~\cite{singhal}
+at commit \texttt{9672160e} of~\cite{singhal-code} supply a witness for (FI).
+This release states (FA) without a full machine-checked witness.
+Its satisfiability rests on Singhal's Corollary~13.1~\cite{singhal}.
+
+\begin{lemma}[Limits of the finite values]\label{lem:finite-limits}\status{Lean conditional on (FI)}
+Assume (FI). For every such game,
+$O_m\to\Yc{}(1)$ and $P_m\to R$. For $R>0$ the ratios tend to
+$\Yc{}(1)/R$.
+\end{lemma}
+\begin{proof}
+We first compute the prophet value.
+Put $\lambda(x)=\Lambda((x,\infty))$ and
+$\lambda_m(x)=\mu_m((x,\infty))$. The probability that all slots
+are at most $x\ge0$ is $e^{-\lambda_m(x)}$, including at atoms.
+For $H\ge a$, integrating the tail gives
+\[
+ P_m=a+\int_a^\infty(1-e^{-\lambda(x)})\,dx
+        +(1-e^{-d/H})\int_a^H e^{-\lambda(x)}\,dx .
+\]
+Indeed the extra atom contributes to the strict tail only below
+$H$. Moreover
+\[
+ 0\le H-\int_a^H e^{-\lambda(x)}\,dx
+ =a+\int_a^H (1-e^{-\lambda(x)})\,dx\le a+\int x\,d\Lambda(x).
+\]
+Since $1-e^{-d/H}=d/H+O(H^{-2})$, the correction tends to $d$
+with error $O(H^{-1})$. This proves $P_m\to R$.
+
+\paragraph{One draw.}
+Write $L=\Lambda((0,\infty))$, $B=d+\int x\,d\Lambda(x)$ and
+\[
+ f(v)=d+\int(x-v)_+\,d\Lambda(x),\qquad
+ f_m(v)=m\,\E(Z_m-v)_+=m\int_v^\infty(1-e^{-\Delta\lambda_m(x)})\,dx .
+\]
+Since $\int_0^\infty\lambda_m=B$, the slots are integrable.
+For $0\le v\le A$,
+\[
+ 0\le f(v)-f_m(v)\le dA/H+(L+d)B/(2m)=:\rho_m(A).
+\]
+There are two losses. The prize contributes $d(1-v/H)_+$ to
+$\int_v^\infty\lambda_m$, short of $d$ by at most $dA/H$.
+Taking a maximum within each slot costs at most
+\[
+ \int_v^\infty\bigl[\lambda_m(x)-m(1-e^{-\Delta\lambda_m(x)})\bigr]\,dx
+ \le\frac1{2m}\int_0^\infty\lambda_m^2\le\frac{(L+d)B}{2m},
+\]
+by $0\le u-1+e^{-u}\le u^2/2$ for $u\ge0$. The update
+$v+\Delta f_m(v)=\E\max(v,Z_m)$ is 1-Lipschitz, as is
+$u+\Delta h f_m(u/h)=\E\max(u,hZ_m)$ for each $h>0$.
+
+\paragraph{Aligning the two recursions.}
+Let $x_j$ be the value with $j$ slots alone and $y_j$ the value
+with the constant also pending. The next draw is the constant with
+probability $1/(j+2)$ when there are $j+1$ slots and the constant.
+Thus $x_0=0$, $y_0=a$ and
+\[
+ x_{j+1}=x_j+\Delta f_m(x_j),\qquad
+ (j+2)y_{j+1}=\max(a,x_{j+1})+(j+1)(y_j+\Delta f_m(y_j)).
+\]
+Compare $x_j$ at $j\Delta$, but $u_j=h_j y_j$ at $h_j=(j+1)\Delta$.
+The pending recursion becomes
+\[
+ u_{j+1}=u_j+\Delta\bigl[\max(a,x_{j+1})+h_j f_m(u_j/h_j)\bigr].
+\]
+\paragraph{Comparison with the first-event value.}
+For $U(h)=h\Yc{}(h)$ the integral form of~\eqref{eq:run-flow} reads
+\[
+ \Xc{}(h)=\int_0^h f(\Xc{}(s))\,ds,\qquad
+ U(h)=\int_0^h b(s)\,ds,\qquad b(s)=\max(a,\Xc{}(s))+s f(\Yc{}(s)).
+\]
+These identities hold for every game here. Indeed $Bh$ and
+$ah+Bh^2$ bound the solo and weighted pending iterates, respectively.
+Pass to their increasing limits in the first-event integrals and
+differentiate the exponential kernel. The term $-\lambda_*$
+times the current value cancels the same mass times the continuation
+inside the maximum, leaving the positive part. The resulting
+integrands are continuous, including at zero since
+$h f(\Yc{}(h))=hd+\int(hx-U(h))_+\,d\Lambda(x)$. For $h>0$, $\Yc{}(h)$ is the average
+of $b$ on $[0,h]$, so $\sup\Yc{}\le\sup b$, including at zero
+by continuity. Choose $A$ bounding both $\Xc{}$ and $\Yc{}$.
+
+Let $\omega_m$ be the larger oscillation of the two integrands
+over distances at most $\Delta$. Uniform continuity gives
+$\omega_m\to0$. Put
+$e_m=\rho_m(A)+\omega_m$. Comparing the discrete update at
+$\Xc{}(j\Delta)$ with the integral over the next step costs at most
+$\Delta e_m$. The Lipschitz bound then gives
+$|x_j-\Xc{}(j\Delta)|\le j\Delta e_m\le e_m$ for $j\le m$.
+For the pending value, $|u_0-U(\Delta)|\le\Delta(a+A)$.
+At step $j$, first apply the 1-Lipschitz update to the
+pending value. Replacing $x_{j+1}$ by $\Xc{}(h_j)$ costs at most
+$\Delta e_m$. Replacing $f_m$ by $f$ at $\Yc{}(h_j)$ costs at most
+$\Delta h_j\rho_m(A)$, and integration costs $\Delta\omega_m$.
+For $0\le j\le m-2$ this gives
+\[
+ |u_{j+1}-U(h_{j+1})|\le |u_j-U(h_j)|
+       +\Delta\bigl(e_m+\rho_m(A)+\omega_m\bigr).
+\]
+The updates are globally 1-Lipschitz, so we evaluate the gain error
+only at the continuous thresholds in $[0,A]$. Summing gives
+$|u_{m-1}-U(1)|\le\Delta(a+A)+2e_m$. For the last step use
+$x_m\le B$, $f_m\le B$ and $h_{m-1}=1$ to obtain
+$|u_m-u_{m-1}|\le\Delta(a+2B)$. Hence
+$O_m=y_m=u_m/(1+\Delta)\to U(1)=\Yc{}(1)$.
+For $R>0$, eventually $P_m>0$, so the ratios converge as claimed.
+\end{proof}
+
+\paragraph{Rate for a fixed game (in text).}
+The bounded integrands make $\Xc{}$ and $U$ Lipschitz. The map
+$f$ is $L$-Lipschitz, and
+$h f(\Yc{}(h))=hd+\int(hx-U(h))_+\,d\Lambda(x)$ has Lipschitz
+constant at most $B+L\operatorname{Lip}(U)$ even at zero. Hence
+$\omega_m=O(\Delta)$. The term $dA/H$ gives
+$O(m^{-1/4})$ errors for both values and, when $R>0$, their ratio.
+The constants depend on the game. We use only convergence.
+
+\begin{theorem}[Exactness under finite approximation]\label{thm:exact}\status{Lean conditional on (FA)}
+Assume (FA). Then the finite approximations give $\Cr\le C$.
+Moreover $\Cr=C$.
+\end{theorem}
+\begin{proof}
+For any instance entering our infimum, each mark is bounded
+by the integrable maximum. The two Bellman recursions agree by
+induction on the size of the pending set. The terminal value is zero
+in both. On a set of size $j+1$, each of the $j+1$ equally likely
+deletions leaves a set of size $j$ with the same continuation by
+induction. On a nonempty set of nonnegative offers adding zero
+does not change the maximum. Thus (FA) gives $c\le V(I)/P(I)$
+for every such instance, hence $c\le C$.
+
+\paragraph{The two inequalities.}
+Each finite ratio with positive denominator is at least $C$.
+Lemma~\ref{lem:finite-limits} and the infimum over games give $C\le\Cr$,
+also proved without (FA) in Theorem~\ref{thm:hard}.
+For the other direction take the pair from (FA). Its bounded positive
+marks and finite mass give a finite first moment. Its sure price
+is Singhal's $d$, our $a$, and our drift is $d=1$, so $R>0$.
+These slots are exactly his approximants. By Lemma~\ref{lem:finite-limits} and uniqueness of the limit,
+\[
+ \Cr\le\Yc{}(1)/R=\lim_{m\to\infty} O_m/P_m=c\le C .
+\]
+This proves the equality. The depletion argument uses the separate
+minimizer from Theorem~\ref{thm:existence}.
+\end{proof}
+
+\paragraph{Formal scope.}
+In \texttt{comparison/}, \texttt{RunningComparison/Input.lean}
+states the approximation at \mbox{119--123}, gives (FI) at 127--151,
+extends it to the full model at 155--168 and defines (FA) at 172.
+The public proof imports no part of Singhal's proof package.
+The limits use only (FI). The equality and the transfer to $C$
+take (FA) as an explicit hypothesis.

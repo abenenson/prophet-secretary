@@ -1,8 +1,8 @@
 \section{Competitive memory and the running game}\label{sec:competitive}
 The examples testing $V(I)$ do not put the unrestricted ratio
 $V(I)/P(I)$ near its infimum. We instead perturb a game
-attaining the running-reward infimum. To interpret a loss against that
-benchmark as a cost of memory we will need the comparison with $C$. The perturbation makes
+attaining the running-reward infimum. Appendix~\ref{app:comparison}
+identifies that infimum with $C$ under (FA). The perturbation makes
 the number of remaining labels in one population valuable to an
 unrestricted player. A small controller cannot use that information
 well enough to compensate for depletion of the population.
@@ -16,8 +16,7 @@ Set $\lambda_*=\Lambda((0,\infty))$ and
  R=d+a+\int_a^\infty(1-e^{-\Lambda((x,\infty))})\,dx,\qquad
  (\mathcal K f)(h)=\int_0^h e^{-\lambda_*(h-x)}f(x)\,dx .
 \]
-We specify the numerator by first-event iteration to make the
-comparison hypothesis precise. Start with $\Xc{}_0=U_0=0$ and put
+We define the numerator by iterating the first-event recursion. Start with $\Xc{}_0=U_0=0$ and put
 \[
  \begin{aligned}
  \Xc{}_{j+1}&=\mathcal K\left(x\mapsto d+\int\max(c,\Xc{}_j(x))\,d\Lambda(c)\right),\\
@@ -88,27 +87,23 @@ Lemma~\ref{lem:sign}. The certified strict sign gives a negative
 coefficient for all sufficiently small intervals in this sequence.
 \end{proof}
 
-\paragraph{Comparison hypothesis (H).}
-Assume $\Cr\le C$. Since Theorem~\ref{thm:hard}
-proves $C\le\Cr$, (H) is equivalent to $\Cr=C$. Under an exact identification of the models,
-which we do not verify, (H) follows from Singhal's unrefereed
-attainment result~\cite[Section~13, Corollary~13.1, p.~123]{singhal}.
-The reported stream has one positive sure offer, unit running reward
-and $0.04<\lambda<0.65$ in that paper's notation, with unrestricted
-constant $c$ corresponding to our $C$.
-Proposition~2.3 of~\cite[\S2.4]{singhal} gives $V\ge cP$ throughout
-the enlarged class of~\cite[\S2.3]{singhal}. Under the same identification,
-taking the infimum over running games would give $C\le\Cr$.
-We prove this direction directly in Section~\ref{sec:comparison}.
-Our proof of Theorem~\ref{thm:existence} uses neither the preprint
-nor its companion~\cite[Theorem~1.1]{companion}.
+\paragraph{From running reward to finite offers.}
+Input (FA) in Appendix~\ref{app:comparison} combines Singhal's
+finite identities~\cite{singhal-code} with his approximation
+result~\cite[Corollary~13.1, p.~123]{singhal}. Singhal supplies finite games
+whose ratios approach his unrestricted constant. For the same games
+we recover the first-event value and the running benchmark separately.
+This proves $\Cr\le C$ under (FA). The converse follows from the flag
+bounds below without (FA). We use G for its negative slice and
+Singhal's limiting pair only to identify the value of the infimum.
+They need not be the same game.
 
 \pagebreak
 \subsection{One hard instance for many controllers}\label{sec:comparison}
 The next theorem turns the negative slice of G into one finite input
 on which every small controller falls short of $\Cr$ by order $1/m$.
 The instance is fixed before the controller is chosen.
-\begin{theorem}[Competitive obstruction]\label{thm:hard}\status{Lean}
+\begin{theorem}[Competitive obstruction]\label{thm:hard}\status{Lean; transfer under (FA)}
 There are integers $Q,m_0\ge4$ and
 $\alpha,\chi,c\in(0,1]$
 such that for every $m\ge m_0$ and $N\ge Qm$ one finite-support
@@ -123,12 +118,12 @@ the sure history for free. Consequently there are $a_0,s_0>0$ with
 \]
 In particular $B(0,S)<\Cr$ for every fixed $S\ge1$ and
 $\Cr-B(k,1)\ge c_0/(1+k)$ for some $c_0>0$.
-If (H) also holds, both obstructions transfer from $\Cr$ to $C$.
 Moreover $B(k,S)\le C$ for $S\ge1$ and
 \[
  D_k\le B(k,1),\qquad \Cr-D_k\ge c_0/(1+k),\qquad C\le\Cr .
 \]
-Under (H), $c_0/(1+k)\le C-D_k\le C/(4k+1)$ for $k\ge1$.
+Under (FA), both obstructions transfer from $\Cr$ to $C$.
+In particular $c_0/(1+k)\le C-D_k\le C/(4k+1)$ for $k\ge1$.
 \end{theorem}
 
 \paragraph{Comparing the benchmarks.}
@@ -145,13 +140,10 @@ Applying the one-state bound above and Theorem~\ref{thm:flags} gives
  \frac{C}{1+1/(4k)}\le D_k\le B(k,1)\le\Cr-\frac{c_0}{1+k}
  \qquad(k\ge1).
 \]
-Letting $k\to\infty$ gives $C\le\Cr$ without (H). Thus (H) is
-equivalent to $C=\Cr$. If $C<\Cr$, even unrestricted play falls short
-of $\Cr$ in the worst case, and the joint bound follows already from
-$B(k,S)\le C$ by taking $a_0\le\Cr-C$. If $C=\Cr$, then $B(0,S)<C$
-for every fixed $S\ge1$ and $c_0/(1+k)\le C-D_k\le C/(4k+1)$.
-Thus $C-D_k=\Theta(1/k)$, and the upper and lower budgets in
-Theorem~\ref{thm:rates} match.
+Letting $k\to\infty$ gives $C\le\Cr$ without (FA).
+Theorem~\ref{thm:exact} gives the reverse inequality under (FA).
+Substituting $\Cr=C$ gives $B(0,S)<C$ for every fixed $S\ge1$ and
+$c_0/(1+k)\le C-D_k\le C/(4k+1)$, so $C-D_k=\Theta(1/k)$.
 
 \paragraph{The one-state gap.}
 Without records, fixing the ordered dates and seed as in
@@ -161,9 +153,15 @@ finite input. Thus Theorem~\ref{thm:flags} and~\cite{paperi} give
 \[
  B(0,1)=\cf=D_0,\qquad B(0,1)+10^{-11}\le C
 \]
-without using the running game. Under (H),
+without using the running game. Under (FA),
 Theorem~\ref{thm:hard} extends the strict gap against $C$ to every
 fixed $S\ge2$.
+
+\paragraph{Numerical gap (deduction in the text).}
+Paper~I gives $\cf<0.722260$~\cite{paperi}.
+Singhal's value gives $C>0.722635$~\cite{singhal,companion}.
+Subtracting yields $C-\cf>3.7\cdot10^{-4}$. Our Lean proof
+of the $10^{-11}$ gap uses neither this value nor (FA).
 
 \paragraph{The common instance.}
 Use G from Theorem~\ref{thm:existence}. Fix the population sizes and laws
@@ -181,8 +179,9 @@ on surviving paths, bounds the improvement. Appendix~\ref{app:depletion}
 gives the estimates. For the joint inequality take $m$ the ceiling
 of $\max(m_0,k/\alpha,S^{1/\chi})$ and $N=Qm$.
 
+\pagebreak
 \subsection{Converting the gap into budgets}
-\begin{theorem}[Competitive rates]\label{thm:rates}\status{Lean (finite bounds); rates in text}
+\begin{theorem}[Competitive rates]\label{thm:rates}\status{Lean (finite bounds); transfer under (FA); rates in text}
 Consider one sure offer and two nonempty populations, each i.i.d.,
 or at most $d_0$ laws for fixed $d_0\ge3$. For large
 $T=\min(n,1/\eps)$, with $T=n$ at $\eps=0$, either $O(\log_2 T)$
@@ -190,7 +189,7 @@ writable bits without records or $O(T)$ flags without writable state
 suffice for $(C-\eps)P$ unconditionally. Both constructions ignore
 arrival dates. For $(\Cr-\eps)P$ the necessary budgets are
 $\Omega(\log_2 T)$ bits and $\Omega(T)$ flags, respectively
-(deduced below). Under (H) the lower bounds hold for $(C-\eps)P$
+(deduced below). Under (FA) the lower bounds hold for $(C-\eps)P$
 as well.
 \end{theorem}
 \begin{proof}
@@ -209,7 +208,7 @@ For the lower bounds choose
 $m=\lfloor\min((n-1)/(1+Q),c/(2\eps))\rfloor$, omitting the
 second term at zero. For large $T$ this is $\Theta(T)$, at least
 $m_0$, and $N=n-1-m\ge Qm$. Theorem~\ref{thm:hard} gives a strict
-shortfall from $\Cr-\eps$, hence from $C-\eps$ under (H). Taking $k=0$ forces more than
+shortfall from $\Cr-\eps$, hence from $C-\eps$ under (FA). Taking $k=0$ forces more than
 $\chi\log_2 m$ bits, while $S=1$ forces more than $\alpha m$
 designations. Both benchmarks are global even on these restricted families.
 \end{proof}

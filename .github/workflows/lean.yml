@@ -24,5 +24,5 @@ jobs:
           build: false
           use-github-cache: false
           use-mathlib-cache: true
-      - name: Check proofs and axioms
+      - name: Check proofs, axioms, papers and the running comparison
         run: bash scripts/check.sh

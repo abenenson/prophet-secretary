@@ -1,23 +1,21 @@
 \clearpage
 \pdfbookmark[0]{Methods and verification}{methods-verification}
 \section*{Methods and verification}
-AI systems assisted with search, checking arguments and the Lean
+{\small AI systems assisted with search, checking arguments and the Lean
 formalization. The author directed the work and made the decisions.
 For the formalized results, trust reduces to the formal definitions
 and the Lean kernel.
-
-{\small
 The text derives the rates marked \emph{Lean (finite bounds)} and the limit
 in Theorem~\ref{thm:proxy}.
 Lean checks that the charged bill covers the itemized step counts and computes every arithmetic charge at actual operand widths.
 Traversal counts are itemized by hand in
-\href{https://github.com/abenenson/prophet-secretary/tree/v2.0.0/ProphetSeparation/EPTAS}{\texttt{ProphetSeparation/EPTAS}}
+\href{https://github.com/abenenson/prophet-secretary/tree/v2.1.0/ProphetSeparation/EPTAS}{\texttt{ProphetSeparation/EPTAS}}
 (Appendix~\ref{app:cost}).
 Theorem~\ref{thm:existence} supplies G unconditionally.
-Only the transfer of the obstruction from $\Cr$ to $C$ uses (H).\par}
+The transfer to $C$ uses (FA), the explicit input to Theorem~\ref{thm:exact}.\par}
 \begin{table}[H]
 \centering
-\caption{Lean~4 results and their declarations relative to
+\caption{Lean~4 results. Unless indicated, names are relative to
 \href{https://github.com/abenenson/prophet-secretary}{\texttt{ProphetSeparation}}.}\label{tab:lean}
 \fontsize{7.5}{8.05}\selectfont
 \setlength{\tabcolsep}{3pt}
@@ -65,13 +63,17 @@ Theorem~\ref{thm:hard}, competitive gap &
 \lean{WidthBarrier.hard\_family\_running}, \lean{WidthBarrier.Obstruction.seeded},
 \lean{WidthBarrier.memory\_deficit\_running} ($B(k,1)$), \lean{WidthBarrier.joint\_obstruction\_running},
 \lean{Flags.D\_le\_memoryBound}, \lean{WidthBarrier.memoryBound\_le\_c\_adaptive},
-\lean{Flags.running\_deficit}, \lean{c\_adaptive\_le\_c\_running} (so (H) is equivalent to $\Cr=C$),
-\lean{WidthBarrier.memoryBound\_zero\_one}. Under (H):
-\lean{Flags.adaptive\_deficit}, \lean{WidthBarrier.memory\_deficit\_of\_comparison},
-\lean{WidthBarrier.joint\_obstruction\_of\_comparison}\\
+\lean{Flags.running\_deficit}, \lean{c\_adaptive\_le\_c\_running},
+\lean{WidthBarrier.memoryBound\_zero\_one}. Via (FA):
+\lean{WidthBarrier.hard\_family\_at\_C\_of}, \lean{Flags.adaptive\_deficit\_at\_C\_of}, \lean{WidthBarrier.memory\_deficit\_at\_C\_of},
+\lean{WidthBarrier.joint\_obstruction\_at\_C\_of}\\
 Theorem~\ref{thm:rates}, rates &
 \lean{WidthBarrier.upper\_budgets}, \lean{WidthBarrier.upper\_rates}, \lean{WidthBarrier.hard\_family\_running},
-\lean{WidthBarrier.matching\_rates\_of\_comparison} (at $C$ under (H))\\
+\lean{WidthBarrier.matching\_rates\_at\_C\_of} (at $C$ via (FA))\\
+Theorem~\ref{thm:exact}, exactness &
+\lean{c\_running\_le\_c\_adaptive\_of}, \lean{c\_running\_eq\_c\_adaptive\_of} (given (FA))\\
+Lemma~\ref{lem:finite-limits}, limits under (FI) &
+In \texttt{RunningComparison}: \texttt{online\_limit}, \texttt{prophet\_limit}, \texttt{ratio\_limit}\\
 Lemma~\ref{lem:one-bit}, one exceptional label &
 \lean{WidthBarrier.one\_bit}\\
 Lemma~\ref{lem:transfer}, transfer &

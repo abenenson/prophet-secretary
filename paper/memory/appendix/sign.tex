@@ -107,6 +107,7 @@ $W\ge1-\pi_0\ge0.89$ thereafter,
 \]
 
 \paragraph{Replaying the certificate.}
-The Lean kernel verifies Lemma~\ref{lem:sign} by replaying the certificate
-from the tree and coefficients supplied in release~v2.0.0. This checks
-the data without regenerating them.
+In release~v2.1.0 under
+\href{https://github.com/abenenson/prophet-secretary/tree/v2.1.0/ProphetSeparation/SignCert}{\texttt{ProphetSeparation/SignCert}},
+\texttt{Data.lean} supplies the covering tree and \texttt{Replay.lean}
+checks its leaves for Lemma~\ref{lem:sign} without regenerating the data.

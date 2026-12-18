@@ -2,10 +2,9 @@ cff-version: 1.2.0
 message: "Please cite the accompanying paper when using this formalization."
 title: "Prophet secretary: adaptivity and memory (Lean formalization)"
 type: software
-version: "2.0.0"
+version: "2.1.0"
 date-released: 2026-12-18
 repository-code: "https://github.com/abenenson/prophet-secretary"
-doi: "10.5281/zenodo.25363013"
 authors:
   - family-names: Benenson
     given-names: Adam
@@ -25,9 +24,17 @@ preferred-citation:
     - family-names: Benenson
       given-names: Adam
   year: 2026
-  doi: "10.5281/zenodo.25363319"
-  url: "https://github.com/abenenson/prophet-secretary/releases/tag/v2.0.0"
+  url: "https://github.com/abenenson/prophet-secretary/releases/tag/v2.1.0"
 references:
+  - type: software
+    title: "Prophet secretary: adaptivity and memory (Lean formalization)"
+    version: "2.0.0"
+    authors:
+      - family-names: Benenson
+        given-names: Adam
+    year: 2026
+    doi: "10.5281/zenodo.25363013"
+    url: "https://github.com/abenenson/prophet-secretary/releases/tag/v2.0.0"
   - type: software
     title: "The prophet secretary constant exceeds every non-adaptive guarantee (Lean formalization)"
     version: "1.0.0"
