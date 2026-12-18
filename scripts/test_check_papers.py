@@ -9,7 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from check_papers import Paper, check_papers, check_reports, declarations
+from check_papers import (Paper, check_papers, check_qualified_reports, check_reports, declarations,
+                          qualified)
 
 
 ROW = r"Theorem~\ref{thm:wall} & \lean{Second.entry}, \lean{Shared.name}\\"
@@ -65,6 +66,27 @@ class PaperChecks(unittest.TestCase):
         self.rows.write_text(SOURCE)
         self.check()
 
+    def test_nested(self):
+        nested = r"Lemma~\ref{lem:limits} & In \texttt{Nested}: \texttt{a\_limit}, \texttt{b}\\"
+        source = SOURCE.replace(r"\begin{table}", "\\begin{lemma}\\label{lem:limits}\n\\end{lemma}\n\\begin{table}")
+        self.papers[1].required["lem:limits"] = ""
+        self.papers[1].nested = {"lem:limits": "a_limit b"}
+        self.papers[1].nested_space = "Nested"
+        self.rows.write_text(source.replace(ROW, ROW + nested))
+        self.check()
+        for old, new, error in (
+            (r", \texttt{b}", "", "nested declarations"),
+            (r"\texttt{b}", r"\texttt{b}, \texttt{c}", "nested declarations"),
+            (r"\texttt{b}", r"\texttt{b}, \texttt{b}", "Repeated nested name"),
+            (r"In \texttt{Nested}: ", "", "nested declarations"),
+        ):
+            with self.subTest(error=error), self.assertRaisesRegex(SystemExit, error):
+                self.rows.write_text(source.replace(ROW, ROW + nested.replace(old, new)))
+                self.check()
+        self.papers[1].nested = {"lem:limits": ""}
+        with self.assertRaisesRegex(SystemExit, "invalid nested inventory"):
+            self.check()
+
     def test_inputs(self):
         for change, error in (
             (r"\input{missing}", "missing input"),
@@ -107,6 +129,25 @@ class PaperChecks(unittest.TestCase):
             index.write_text(bad)
             with self.assertRaises(SystemExit):
                 declarations(index)
+
+    def test_nested_axioms(self):
+        index = self.dir / "Nested.lean"
+        spaces = ("Nested", "ProphetSeparation")
+        index.write_text("#print axioms Nested.limit\n#print axioms ProphetSeparation.exact\n")
+        names = qualified(index, spaces)
+        self.assertEqual(names, {"Nested.limit", "ProphetSeparation.exact"})
+        text = ("'Nested.limit' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+                "'ProphetSeparation.exact' does not depend on any axioms")
+        with redirect_stdout(StringIO()):
+            check_qualified_reports(text, names)
+        for bad in (text.replace("propext", "sorryAx"), text.splitlines()[0],
+                    text + "\n" + text.splitlines()[1]):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                check_qualified_reports(bad, names)
+        for bad in ("#print axioms Upstream.limit", "#print axioms Nested.limit\n" * 2, ""):
+            index.write_text(bad)
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                qualified(index, spaces)
 
 
 if __name__ == "__main__":

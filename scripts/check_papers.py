@@ -24,6 +24,34 @@ def declarations(path):
     return set(names)
 
 
+def qualified(path, namespaces):
+    """Return the fully qualified entries of a nested package's axiom index."""
+    spaces = "|".join(map(re.escape, namespaces))
+    lines = [s for s in path.read_text().splitlines() if re.match(r"\s*#print\s+axioms\b", s)]
+    names = []
+    for line in lines:
+        match = re.fullmatch(rf"#print axioms ((?:{spaces})\.[\w.]+)", line)
+        require(match, f"{path}: invalid verification entry {line!r}")
+        names.append(match[1])
+    require(names, f"{path}: empty verification index")
+    require(len(names) == len(set(names)), f"{path}: duplicate verification entry")
+    return set(names)
+
+
+def check_qualified_reports(text, expected):
+    """Check one report per qualified entry, using only the three standard axioms."""
+    axiom = r"(?:propext|Classical\.choice|Quot\.sound)"
+    allowed = rf"depends on axioms:\s*\[\s*{axiom}(?:\s*,\s*{axiom})*\s*\]"
+    report = rf"'([\w.]+)' (?:{allowed}|does not depend on any axioms)"
+    names = []
+    for entry in re.split(r"\n(?=')", text.strip()):
+        match = re.fullmatch(report, entry.strip())
+        require(match, f"Invalid axiom report: {entry!r}")
+        names.append(match[1])
+    require(sorted(names) == sorted(expected), "Expected exactly one report per verified declaration")
+    print(f"Verified {len(names)} axiom reports.")
+
+
 def check_reports(text, expected):
     """Check output once globally, including the stronger replay requirement."""
     certificate = "SignCert.Checker.certificate_ok"
@@ -53,6 +81,10 @@ class Paper:
     counts: tuple[int, int] | None = None
     # Phrases local to a result keep a hypothesis in another section from satisfying it.
     conditions: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # Results checked in a nested package: each row names exactly these declarations in
+    # the clause "In \texttt{<space>}: \texttt{a}, \texttt{b}".
+    nested: dict[str, str] = field(default_factory=dict)
+    nested_space: str = ""
 
     def inventory(self):
         return self.support.union(*(names.split() for names in self.required.values()))
@@ -99,14 +131,25 @@ def citations(text):
     return {name.replace(r"\_", "_") for name in names}
 
 
+def nested_names(row, space):
+    clauses = re.findall(r"In \\texttt\{" + re.escape(space) + r"\}:\s*((?:\\texttt\{[^{}]+\}[,\s]*(?:and\s+)?)+)",
+                         row) if space else []
+    require(len(clauses) <= 1, f"Repeated nested clause in {row[:80]!r}")
+    names = re.findall(r"\\texttt\{([^{}]+)\}", clauses[0]) if clauses else []
+    require(len(names) == len(set(names)), f"Repeated nested name in {row[:80]!r}")
+    return {name.replace(r"\_", "_") for name in names}
+
+
 def compare(actual, expected, heading):
     require(actual == expected, f"{heading}: missing {sorted(expected-actual)}, extra {sorted(actual-expected)}")
 
 
 def audit(paper, text):
     prefix = f"{paper.key} ({paper.root})"
-    require(paper.required and all(v.split() for v in paper.required.values()),
+    require(paper.required and all(v.split() or k in paper.nested for k, v in paper.required.items()),
             f"{prefix}: empty verification inventory")
+    require(all(v.split() for v in paper.nested.values()) and (paper.nested_space or not paper.nested)
+            and paper.nested.keys() <= paper.required.keys(), f"{prefix}: invalid nested inventory")
     for phrase in paper.phrases:
         require(phrase in text, f"{prefix}: missing required text {phrase!r}")
     cited = citations(text)
@@ -146,6 +189,8 @@ def audit(paper, text):
         require(key not in rows, f"{prefix}: duplicate row {key}")
         require(kinds.get(key) == kind, f"{prefix}: unexpected result or kind for {key}")
         rows[key] = citations(row)
+        compare(nested_names(row, paper.nested_space), set(paper.nested.get(key, "").split()),
+                f"{prefix}: nested declarations in row {key}")
     compare(rows.keys(), kinds.keys(), f"{prefix}: verification rows")
     for key, names in paper.required.items():
         missing = set(names.split()) - rows[key]
