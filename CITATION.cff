@@ -4,6 +4,7 @@ title: "Prophet secretary: adaptivity and memory (Lean formalization)"
 type: software
 version: "2.1.0"
 date-released: 2026-12-18
+doi: "10.5281/zenodo.25383099"
 repository-code: "https://github.com/abenenson/prophet-secretary"
 authors:
   - family-names: Benenson
@@ -24,6 +25,7 @@ preferred-citation:
     - family-names: Benenson
       given-names: Adam
   year: 2026
+  doi: "10.5281/zenodo.25383129"
   url: "https://github.com/abenenson/prophet-secretary/releases/tag/v2.1.0"
 references:
   - type: software
@@ -35,6 +37,14 @@ references:
     year: 2026
     doi: "10.5281/zenodo.25363013"
     url: "https://github.com/abenenson/prophet-secretary/releases/tag/v2.0.0"
+  - type: unpublished
+    title: "How much memory does prophet secretary need?"
+    authors:
+      - family-names: Benenson
+        given-names: Adam
+    year: 2026
+    doi: "10.5281/zenodo.25363319"
+    url: "https://github.com/abenenson/prophet-secretary/releases/download/v2.0.0/prophet-secretary-memory.pdf"
   - type: software
     title: "The prophet secretary constant exceeds every non-adaptive guarantee (Lean formalization)"
     version: "1.0.0"

@@ -7,7 +7,7 @@ A seller knows the distributions of $n$ independent offers, sees them in random 
 | Paper | Read | Explore the proofs |
 | --- | --- | --- |
 | I · The prophet secretary constant exceeds every non-adaptive guarantee | [PDF](paper/adaptivity/prophet-secretary-adaptivity.pdf) · [DOI](https://doi.org/10.5281/zenodo.25337542) | [Adaptivity guide](paper/adaptivity/README.md) |
-| II · How much memory does prophet secretary need? | [PDF](paper/memory/prophet-secretary-memory.pdf) | [Memory guide](paper/memory/README.md) |
+| II · How much memory does prophet secretary need? | [PDF](paper/memory/prophet-secretary-memory.pdf) · [DOI](https://doi.org/10.5281/zenodo.25383129) | [Memory guide](paper/memory/README.md) |
 
 **I · Adaptivity.** A first-eligible rule accepts the first offer that passes a test fixed in advance for its position, identity and value. Against the expected maximum, remembering the past strictly improves the best worst-case guarantee. The best first-eligible ratio, even with mixtures, satisfies $c_{\mathrm{first}} + 10^{-11} \le C$ for the unrestricted constant $C$ ([`c_first_add_le_c_adaptive`](ProphetSeparation/WindowStrong/Result.lean)).
 
@@ -101,7 +101,6 @@ Use `import RunningComparison` to access `ProphetSeparation.c_running_eq_c_adapt
 
 ## Citation and licence
 
-Please cite the paper you use and the corresponding software version. The [software concept DOI 10.5281/zenodo.25337452](https://doi.org/10.5281/zenodo.25337452) covers all releases. See [CITATION.cff](CITATION.cff) for citation metadata.
-
+Please cite the paper you use and the corresponding software version. The [software concept DOI 10.5281/zenodo.25337452](https://doi.org/10.5281/zenodo.25337452) covers all releases; release `v2.1.0` is archived at [10.5281/zenodo.25383099](https://doi.org/10.5281/zenodo.25383099). See [CITATION.cff](CITATION.cff) for citation metadata.
 
 The library uses the [Apache License 2.0](LICENSE).
